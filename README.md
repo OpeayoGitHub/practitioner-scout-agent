@@ -47,13 +47,13 @@ Create a new GitHub repository (public or private) and push these files to the d
    - **Secret**: your Google AI Studio Gemini API key.
 
 ### 3. (Optional) Customize the model or OpenAlex key
-By default, `.github/workflows/practitioner_scout.yml` calls Google Gemini's OpenAI-compatible endpoint (`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`) using `gemini-3.8-flash`. For lower-cost high-volume runs, you can change `LLM_MODEL` in `.github/workflows/practitioner_scout.yml` to `gemini-3.5-flash-lite`.
+By default, `.github/workflows/practitioner_scout.yml` calls Google Gemini's OpenAI-compatible endpoint (`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`) using `gemini-3.5-flash-lite` with batched scoring and automatic retry/backoff to fit comfortably inside Gemini free-tier rate limits. You can switch `LLM_MODEL` (e.g., to `gemini-3.8-flash` on paid tiers) in `.github/workflows/practitioner_scout.yml`.
 
 | Name | Required | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `GEMINI_API_KEY` | **Yes** | — | Google AI Studio API key (mapped to `OPENAI_API_KEY` in the workflow for OpenAI-compatible Bearer auth) |
 | `LLM_URL` | No | `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` | Google Gemini OpenAI-compatible `/chat/completions` URL (or any OpenAI-compatible endpoint) |
-| `LLM_MODEL` | No | `gemini-3.8-flash` | Gemini model identifier (e.g., `gemini-3.8-flash`, or `gemini-3.5-flash-lite` for lower-cost high-volume runs) |
+| `LLM_MODEL` | No | `gemini-3.5-flash-lite` | Gemini model identifier (e.g., `gemini-3.5-flash-lite` for free-tier/high-volume runs, or `gemini-3.8-flash`) |
 | `OPENALEX_API_KEY` | No | — | Free OpenAlex API key to avoid shared-IP daily quota limits on GitHub Actions runners ([OpenAlex Auth Docs](https://help.openalex.org/api/authentication/)) |
 | `OPENALEX_MAILTO` | No | — | Contact email included in OpenAlex requests |
 

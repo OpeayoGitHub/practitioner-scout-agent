@@ -96,7 +96,11 @@ GITHUB_QUERIES = [
 ]
 
 DEFAULT_LLM_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-DEFAULT_LLM_MODEL = "gemini-3.8-flash"
+DEFAULT_LLM_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_LLM_BATCH_SIZE = 8
+DEFAULT_LLM_REQUEST_DELAY_SECONDS = 4.5
+LLM_MAX_RETRIES = 4
+LLM_BATCH_MAX_TEXT_CHARS = 1500
 
 MIN_RELEVANCE_SCORE = 7
 OUTPUT_DIR = "output"
@@ -510,6 +514,93 @@ def normalize_llm_result(raw_result, artifact):
     }
 
 
+def _parse_retry_delay_seconds(exc, err_body, attempt):
+    """Determine retry wait seconds from Retry-After header, error body, or exponential backoff."""
+    if isinstance(exc, urllib.error.HTTPError) and exc.headers:
+        retry_after = exc.headers.get("Retry-After")
+        if retry_after:
+            try:
+                return max(2.0, min(65.0, float(retry_after)))
+            except ValueError:
+                pass
+
+    marker = "retry in "
+    lower_body = (err_body or "").lower()
+    pos = lower_body.find(marker)
+    if pos != -1:
+        tail = lower_body[pos + len(marker) :].split("s", 1)[0].strip()
+        try:
+            return max(2.0, min(65.0, float(tail) + 1.0))
+        except ValueError:
+            pass
+
+    return float(min(60, 8 * (2**attempt)))
+
+
+def _post_llm_with_retry(llm_url, headers, payload, label, max_retries=LLM_MAX_RETRIES):
+    """POST to an OpenAI-compatible endpoint with retry/backoff on 429, 5xx, and timeouts."""
+    retryable_codes = {429, 500, 502, 503, 504}
+    for attempt in range(max_retries + 1):
+        try:
+            return http_json_request(llm_url, headers=headers, payload=payload, timeout=90)
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")[:500]
+            if exc.code in retryable_codes and attempt < max_retries:
+                wait_sec = _parse_retry_delay_seconds(exc, err_body, attempt)
+                print(
+                    f"[WARN] LLM HTTP {exc.code} for {label} "
+                    f"(attempt {attempt + 1}/{max_retries + 1}); retrying in {wait_sec:.1f}s...",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                time.sleep(wait_sec)
+                continue
+            print(
+                f"[WARN] LLM scoring failed for {label} (HTTP {exc.code}): {err_body}",
+                file=sys.stderr,
+                flush=True,
+            )
+            return None
+        except (urllib.error.URLError, TimeoutError) as exc:
+            if attempt < max_retries:
+                wait_sec = float(min(60, 8 * (2**attempt)))
+                print(
+                    f"[WARN] LLM network/timeout error for {label} ({exc}); "
+                    f"retrying in {wait_sec:.1f}s...",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                time.sleep(wait_sec)
+                continue
+            print(f"[WARN] LLM scoring error for {label}: {exc}", file=sys.stderr, flush=True)
+            return None
+        except json.JSONDecodeError as exc:
+            print(f"[WARN] LLM JSON decode error for {label}: {exc}", file=sys.stderr, flush=True)
+            return None
+    return None
+
+
+def _parse_llm_json_content(content):
+    """Parse JSON content returned by an LLM, stripping optional markdown code fences."""
+    cleaned = (content or "").strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if len(lines) >= 2 and lines[-1].strip().startswith("```"):
+            cleaned = "\n".join(lines[1:-1]).strip()
+    return json.loads(cleaned)
+
+
+def _compact_artifact_for_batch(artifact, batch_index):
+    """Create a compact copy of an artifact with a batch_index for batched LLM evaluation."""
+    item = dict(artifact)
+    item["batch_index"] = batch_index
+    for field in ("abstract", "body"):
+        val = item.get(field)
+        if isinstance(val, str) and len(val) > LLM_BATCH_MAX_TEXT_CHARS:
+            item[field] = val[:LLM_BATCH_MAX_TEXT_CHARS].rstrip() + "..."
+    return item
+
+
 def score_artifact(artifact, api_key, llm_url, llm_model):
     """Score a single artifact using an OpenAI-compatible Chat Completions endpoint."""
     payload = {
@@ -532,28 +623,100 @@ def score_artifact(artifact, api_key, llm_url, llm_model):
         "Content-Type": "application/json",
     }
 
+    response = _post_llm_with_retry(
+        llm_url,
+        headers=headers,
+        payload=payload,
+        label=artifact.get("artifact_id") or "artifact",
+    )
+    if not response:
+        return None
     try:
-        response = http_json_request(llm_url, headers=headers, payload=payload, timeout=60)
         choices = response.get("choices") or []
         if not choices:
             return None
         content = (choices[0].get("message") or {}).get("content") or ""
-        parsed = json.loads(content)
+        parsed = _parse_llm_json_content(content)
         return normalize_llm_result(parsed, artifact)
-    except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="replace")[:400]
+    except (json.JSONDecodeError, KeyError, TypeError) as exc:
         print(
-            f"[WARN] LLM scoring failed for {artifact.get('artifact_id')} "
-            f"(HTTP {exc.code}): {err_body}",
+            f"[WARN] LLM parse error for {artifact.get('artifact_id')}: {exc}",
             file=sys.stderr,
+            flush=True,
         )
         return None
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError) as exc:
-        print(
-            f"[WARN] LLM scoring error for {artifact.get('artifact_id')}: {exc}",
-            file=sys.stderr,
-        )
-        return None
+
+
+def score_artifact_batch(artifacts, api_key, llm_url, llm_model, batch_label="batch"):
+    """Score a batch of artifacts in a single Chat Completions call."""
+    if not artifacts:
+        return []
+    if len(artifacts) == 1:
+        single = score_artifact(artifacts[0], api_key=api_key, llm_url=llm_url, llm_model=llm_model)
+        return [single] if single is not None else []
+
+    batch_payload_items = [
+        _compact_artifact_for_batch(art, idx) for idx, art in enumerate(artifacts)
+    ]
+    user_prompt = (
+        f"Evaluate ALL {len(batch_payload_items)} artifacts below independently using the rules "
+        f"and required JSON keys from the system prompt. Return a single JSON object with a "
+        f'"results" array containing exactly {len(batch_payload_items)} objects, where each '
+        f'object includes its integer "batch_index" (0 to {len(batch_payload_items) - 1}) plus '
+        f'all required keys ("candidate_name", "affiliation", "role_type", "matched_pillars", '
+        f'"relevance_score", "evidence_summary", "public_links", "custom_outreach_hook").\n\n'
+        + json.dumps(batch_payload_items, ensure_ascii=False)
+    )
+    payload = {
+        "model": llm_model,
+        "temperature": 0.1,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt},
+        ],
+    }
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+
+    response = _post_llm_with_retry(llm_url, headers=headers, payload=payload, label=batch_label)
+    if not response:
+        return []
+
+    try:
+        choices = response.get("choices") or []
+        if not choices:
+            return []
+        content = (choices[0].get("message") or {}).get("content") or ""
+        parsed = _parse_llm_json_content(content)
+    except (json.JSONDecodeError, KeyError, TypeError) as exc:
+        print(f"[WARN] LLM batch parse error for {batch_label}: {exc}", file=sys.stderr, flush=True)
+        return []
+
+    if isinstance(parsed, dict):
+        raw_items = parsed.get("results") or parsed.get("candidates") or []
+    elif isinstance(parsed, list):
+        raw_items = parsed
+    else:
+        raw_items = []
+
+    scored_results = []
+    for pos, entry in enumerate(raw_items):
+        if not isinstance(entry, dict):
+            continue
+        raw_idx = entry.get("batch_index", pos)
+        try:
+            art_idx = int(raw_idx)
+        except (TypeError, ValueError):
+            art_idx = pos
+        if not (0 <= art_idx < len(artifacts)):
+            continue
+        normalized = normalize_llm_result(entry, artifacts[art_idx])
+        if normalized is not None:
+            scored_results.append(normalized)
+    return scored_results
 
 
 def build_outreach_message_draft(record):
@@ -1963,18 +2126,55 @@ def main():
 
     llm_url = os.environ.get("LLM_URL", "").strip() or DEFAULT_LLM_URL
     llm_model = os.environ.get("LLM_MODEL", "").strip() or DEFAULT_LLM_MODEL
-    print(f"[INFO] Scoring {len(all_artifacts)} artifacts via {llm_url} (model={llm_model})")
+    try:
+        batch_size = max(1, int(os.environ.get("LLM_BATCH_SIZE", str(DEFAULT_LLM_BATCH_SIZE))))
+    except ValueError:
+        batch_size = DEFAULT_LLM_BATCH_SIZE
+    try:
+        request_delay = max(
+            0.0,
+            float(
+                os.environ.get(
+                    "LLM_REQUEST_DELAY_SECONDS", str(DEFAULT_LLM_REQUEST_DELAY_SECONDS)
+                )
+            ),
+        )
+    except ValueError:
+        request_delay = DEFAULT_LLM_REQUEST_DELAY_SECONDS
+
+    batches = [
+        all_artifacts[i : i + batch_size] for i in range(0, len(all_artifacts), batch_size)
+    ]
+    print(
+        f"[INFO] Scoring {len(all_artifacts)} artifacts in {len(batches)} batches "
+        f"(batch_size={batch_size}, delay={request_delay}s) via {llm_url} (model={llm_model})",
+        flush=True,
+    )
 
     scored = []
-    for idx, artifact in enumerate(all_artifacts, start=1):
-        result = score_artifact(artifact, api_key=api_key, llm_url=llm_url, llm_model=llm_model)
-        if result is None:
-            continue
-        score = result.get("relevance_score", 0)
-        name = result.get("candidate_name", "<unnamed>")
-        print(f"[INFO] [{idx}/{len(all_artifacts)}] {name} -> score={score}")
-        if score >= MIN_RELEVANCE_SCORE:
-            scored.append(result)
+    processed = 0
+    for batch_idx, batch in enumerate(batches, start=1):
+        if batch_idx > 1 and request_delay > 0:
+            time.sleep(request_delay)
+        batch_label = f"batch {batch_idx}/{len(batches)}"
+        batch_results = score_artifact_batch(
+            batch,
+            api_key=api_key,
+            llm_url=llm_url,
+            llm_model=llm_model,
+            batch_label=batch_label,
+        )
+        for result in batch_results:
+            processed += 1
+            score = result.get("relevance_score", 0)
+            name = result.get("candidate_name", "<unnamed>")
+            pillars = result.get("matched_pillars", [])
+            print(
+                f"[INFO] [{batch_label} | #{processed}] {name} -> score={score}, pillars={pillars}",
+                flush=True,
+            )
+            if score >= MIN_RELEVANCE_SCORE:
+                scored.append(result)
 
     existing = load_existing_practitioners(OUTPUT_JSON_PATH)
     final_records = merge_and_deduplicate(existing, scored, run_timestamp=run_timestamp)
@@ -1989,7 +2189,8 @@ def main():
     print(
         f"[INFO] Saved {len(final_records)} qualified practitioners "
         f"(newly qualified this run: {len(scored)}) to {OUTPUT_JSON_PATH}, "
-        f"{OUTPUT_CSV_PATH}, and {OUTPUT_HTML_PATH}"
+        f"{OUTPUT_CSV_PATH}, and {OUTPUT_HTML_PATH}",
+        flush=True,
     )
     return 0
 

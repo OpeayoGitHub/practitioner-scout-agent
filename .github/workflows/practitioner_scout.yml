@@ -25,10 +25,11 @@ jobs:
 
       - name: Run Practitioner Scout Agent
         env:
+          PYTHONUNBUFFERED: '1'
           OPENAI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LLM_URL: https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
-          LLM_MODEL: gemini-3.8-flash # or gemini-3.5-flash-lite for lower-cost high-volume runs
+          LLM_MODEL: gemini-3.5-flash-lite
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           OPENALEX_MAILTO: ${{ vars.OPENALEX_MAILTO }}
         run: python practitioner_scout.py
