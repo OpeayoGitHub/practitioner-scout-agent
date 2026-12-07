@@ -1,5 +1,30 @@
 [
   {
+    "candidate_name": "Aldo Gangemi",
+    "affiliation": "San Raffaele University of Rome",
+    "role_type": "Health Architect",
+    "matched_pillars": [
+      4,
+      6
+    ],
+    "relevance_score": 9,
+    "evidence_summary": "Designed the European Crisis Management Ontology (ECMO) featuring a public health module aligned with SNOMED CT and ICD-11, integrated into an end-to-end pipeline processing unstructured news from the Epidemic Intelligence from Open Sources (EIOS) system.",
+    "public_links": [
+      "https://doi.org/10.48550/arxiv.2610.01326",
+      "https://arxiv.org/abs/2610.01326",
+      "https://openalex.org/W7215932665",
+      "https://orcid.org/0000-0001-5568-2684",
+      "https://orcid.org/0000-0002-7241-8970",
+      "https://orcid.org/0000-0003-1907-0677"
+    ],
+    "custom_outreach_hook": "How do you handle OWL2 punning and ontology design patterns when mapping real-time EIOS unstructured news feeds into the ECMO-CORE knowledge graph?",
+    "source": "openalex",
+    "outreach_message_draft": "Hi Aldo, I came across your work on How do you handle OWL2 punning and ontology design patterns when mapping real-time EIOS unstructured news feeds into the ECMO-CORE knowledge graph. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
+    "first_seen_utc": "2026-12-03T12:41:56Z",
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
+  },
+  {
     "candidate_name": "Christopher T Kenny",
     "affiliation": "Independent / Unknown",
     "role_type": "Data Engineer",
@@ -18,8 +43,55 @@
     "source": "openalex",
     "outreach_message_draft": "Hi Christopher,\n\nI came across your recent work and was especially interested in this detail: Your work translating Splink into DuckDB-backed R via irelink offers fantastic query performance for our distributed record linkage pipelines.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage, Open Lakehouse & Distributed Query in Healthcare. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
+  },
+  {
+    "candidate_name": "Francisco Lozano",
+    "affiliation": "Universidad Politécnica de Madrid",
+    "role_type": "Data Engineer",
+    "matched_pillars": [
+      1,
+      4
+    ],
+    "relevance_score": 9,
+    "evidence_summary": "Built a federated multi-agent architecture within the SHIELD project utilizing LLM-based systems for automated ETL and natural language querying, harmonizing MIMIC-IV and ELSA datasets into OMOP and FHIR standards.",
+    "public_links": [
+      "https://doi.org/10.3233/shti260208",
+      "https://openalex.org/W7161973009",
+      "https://orcid.org/0000-0001-7115-9594"
+    ],
+    "custom_outreach_hook": "How do you handle validation and error correction in your LLM-based multi-agent ETL pipelines when mapping messy clinical data into OMOP CDM?",
+    "source": "openalex",
+    "outreach_message_draft": "Hi Francisco,\n\nI came across your recent work and was especially interested in this detail: How do you handle validation and error correction in your LLM-based multi-agent ETL pipelines when mapping messy clinical data into OMOP CDM?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures, One Health or Multi-Domain Knowledge Graphs & Ontologies. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "first_seen_utc": "2026-12-03T12:41:56Z",
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
+  },
+  {
+    "candidate_name": "Guohui Xiao",
+    "affiliation": "University of Oslo",
+    "role_type": "Data Engineer",
+    "matched_pillars": [
+      1,
+      4,
+      5
+    ],
+    "relevance_score": 9,
+    "evidence_summary": "Developed FHIR-Ontop-OMOP, a system leveraging ontology-based data access to expose OMOP CDM relational repositories into virtual clinical knowledge graphs compliant with FHIR RDF specifications.",
+    "public_links": [
+      "https://doi.org/10.1016/j.jbi.2022.104201",
+      "https://openalex.org/W4295008943",
+      "https://orcid.org/0000-0002-5115-4769",
+      "https://orcid.org/0000-0002-6840-9756",
+      "https://orcid.org/0000-0003-1775-9921"
+    ],
+    "custom_outreach_hook": "How does FHIR-Ontop-OMOP handle query federation and performance optimization over large-scale MIMIC-III relational tables when generating virtual RDF knowledge graphs?",
+    "source": "openalex",
+    "outreach_message_draft": "Hi Guohui,\n\nI came across your recent work and was especially interested in this detail: How does FHIR-Ontop-OMOP handle query federation and performance optimization over large-scale MIMIC-III relational tables when generating virtual RDF knowledge graphs?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures, One Health or Multi-Domain Knowledge Graphs & Ontologies, Open Lakehouse & Distributed Query in Healthcare. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "first_seen_utc": "2026-12-03T12:41:56Z",
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Robin Linacre",
@@ -29,27 +101,74 @@
       3
     ],
     "relevance_score": 9,
-    "evidence_summary": "Principal developer of Splink, an open-source Python package scaling probabilistic record linkage using Fellegi-Sunter models across Apache Spark and multiple SQL backends with interactive clustering visualizations.",
+    "evidence_summary": "Created Splink, an open-source Python package implementing Fellegi-Sunter probabilistic record linkage at scale using Spark and SQL backends.",
     "public_links": [
       "https://doi.org/10.23889/ijpds.v7i3.1794",
       "https://openalex.org/W4294243456"
     ],
-    "custom_outreach_hook": "What prompted the transition from Spark-exclusive execution to supporting diverse SQL backends in Splink v3 for large-scale probabilistic linkage jobs?",
+    "custom_outreach_hook": "We've been looking closely at how Splink's multi-backend SQL and Spark implementations scale for probabilistic record linkage across administrative health datasets.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Robin,\n\nI came across your recent work and was especially interested in this detail: What prompted the transition from Spark-exclusive execution to supporting diverse SQL backends in Splink v3 for large-scale probabilistic linkage jobs?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Robin,\n\nI came across your recent work and was especially interested in this detail: We've been looking closely at how Splink's multi-backend SQL and Spark implementations scale for probabilistic record linkage across administrative health datasets.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
+  },
+  {
+    "candidate_name": "Rudolf N. Cardinal",
+    "affiliation": "University of Cambridge",
+    "role_type": "Health Architect",
+    "matched_pillars": [
+      3
+    ],
+    "relevance_score": 9,
+    "evidence_summary": "Designed and released an open-source software implementation for de-identified Bayesian personal identity matching, supporting fuzzy representations and decision thresholds across UK NHS Trust records.",
+    "public_links": [
+      "https://doi.org/10.1186/s12911-023-02176-6",
+      "https://openalex.org/W4372271485",
+      "https://orcid.org/0000-0002-8751-5167",
+      "https://orcid.org/0000-0001-9614-3812",
+      "https://orcid.org/0000-0003-2447-8263"
+    ],
+    "custom_outreach_hook": "How do you configure your decision threshold theta and leader advantage threshold delta to penalize misidentification within your open-source Bayesian de-identified matching package?",
+    "source": "openalex",
+    "outreach_message_draft": "Hi Rudolf,\n\nI came across your recent work and was especially interested in this detail: How do you configure your decision threshold theta and leader advantage threshold delta to penalize misidentification within your open-source Bayesian de-identified matching package?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "first_seen_utc": "2026-12-03T12:41:56Z",
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
+  },
+  {
+    "candidate_name": "Umberto Tachinardi",
+    "affiliation": "University of Cincinnati",
+    "role_type": "Surveillance Lead",
+    "matched_pillars": [
+      1,
+      3
+    ],
+    "relevance_score": 9,
+    "evidence_summary": "Operationalized privacy-preserving record linkage methods using de-identified token hashing within the National COVID Cohort Collaborative (N3C) Data Enclave via an independent Linkage Honest Broker architecture.",
+    "public_links": [
+      "https://doi.org/10.1002/lrh2.10404",
+      "https://openalex.org/W4390805822",
+      "https://orcid.org/0000-0001-6205-3800",
+      "https://orcid.org/0000-0002-8093-6639"
+    ],
+    "custom_outreach_hook": "How does the Linkage Honest Broker model at Regenstrief coordinate secure token-based matching across distributed institutions within the N3C architecture?",
+    "source": "openalex",
+    "outreach_message_draft": "Hi Umberto,\n\nI came across your recent work and was especially interested in this detail: How does the Linkage Honest Broker model at Regenstrief coordinate secure token-based matching across distributed institutions within the N3C architecture?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures, Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "first_seen_utc": "2026-12-03T12:41:56Z",
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Václav Papež",
     "affiliation": "University College London",
     "role_type": "Data Engineer",
     "matched_pillars": [
-      1
+      1,
+      5
     ],
     "relevance_score": 9,
-    "evidence_summary": "Transformed the UK Biobank's 500,000 participant cohort—incorporating primary care, hospitalizations, and multi-source EHR—into OMOP CDM v5.3 using 8 controlled clinical terminologies.",
+    "evidence_summary": "Transformed the massive UK Biobank cohort of 500,000 participants—including primary care records, hospitalizations, and genetics—into the OMOP CDM version 5.3 across 690 fields and over 1.3 billion rows.",
     "public_links": [
       "https://doi.org/10.1093/jamia/ocac203",
       "https://openalex.org/W4304991627",
@@ -57,37 +176,12 @@
       "https://orcid.org/0000-0001-8473-2433",
       "https://orcid.org/0000-0002-0651-0613"
     ],
-    "custom_outreach_hook": "Transforming the massive UK Biobank cohort and its hundreds of millions of primary care rows into OMOP CDM v5.3 is a monumental data engineering feat.",
+    "custom_outreach_hook": "What distributed data processing frameworks or custom ETL optimizations did you use to reliably transform over 1.3 billion rows of UK Biobank EHR data into OMOP?",
     "source": "openalex",
-    "outreach_message_draft": "Hi Václav,\n\nI came across your recent work and was especially interested in this detail: Transforming the massive UK Biobank cohort and its hundreds of millions of primary care rows into OMOP CDM v5.3 is a monumental data engineering feat.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Václav,\n\nI came across your recent work and was especially interested in this detail: What distributed data processing frameworks or custom ETL optimizations did you use to reliably transform over 1.3 billion rows of UK Biobank EHR data into OMOP?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures, Open Lakehouse & Distributed Query in Healthcare. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
-  },
-  {
-    "candidate_name": "Aldo Gangemi",
-    "affiliation": "San Raffaele University of Rome",
-    "role_type": "Health Architect",
-    "matched_pillars": [
-      4,
-      6
-    ],
-    "relevance_score": 8,
-    "evidence_summary": "Designed the European Crisis Management Ontology (ECMO) incorporating public health modules aligned with SNOMED CT and ICD-11, and built an end-to-end pipeline parsing unstructured epidemiological news from JRC's EIOS into an ECMO-compliant knowledge graph.",
-    "public_links": [
-      "https://doi.org/10.48550/arxiv.2610.01326",
-      "https://arxiv.org/abs/2610.01326",
-      "https://openalex.org/W7215932665",
-      "https://orcid.org/0000-0001-5568-2684",
-      "https://orcid.org/0000-0002-7241-8970",
-      "https://orcid.org/0000-0003-1907-0677"
-    ],
-    "custom_outreach_hook": "How does ECMO handle OWL2 punning to resolve ambiguities between hazard types and event manifestations when ingesting live news feeds from EIOS?",
-    "source": "openalex",
-    "outreach_message_draft": "Hi Aldo, I came across your work on How does ECMO handle OWL2 punning to resolve ambiguities between hazard types and event manifestations when ingesting live news feeds from EIOS. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
-    "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Alisia Southwell",
@@ -97,29 +191,29 @@
       3
     ],
     "relevance_score": 8,
-    "evidence_summary": "Validated a deterministic privacy-preserving record linkage protocol using homomorphically encrypted identifiers to link millions of administrative and clinical health records.",
+    "evidence_summary": "Validated a deterministic privacy-preserving record linkage protocol using homomorphically encrypted health card numbers to link clinical trial samples with large-scale administrative population datasets.",
     "public_links": [
       "https://doi.org/10.23889/ijpds.v7i4.1755",
       "https://openalex.org/W4309836268",
       "https://orcid.org/0000-0002-7341-0655"
     ],
-    "custom_outreach_hook": "We'd love to connect regarding your practical learnings on homomorphic encryption performance when scaling deterministic linkage to millions of records.",
+    "custom_outreach_hook": "I noted your validation study using homomorphically encrypted direct identifiers to securely link clinical cohorts with multi-million population administrative datasets.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Alisia,\n\nI came across your recent work and was especially interested in this detail: We'd love to connect regarding your practical learnings on homomorphic encryption performance when scaling deterministic linkage to millions of records.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Alisia,\n\nI came across your recent work and was especially interested in this detail: I noted your validation study using homomorphically encrypted direct identifiers to securely link clinical cohorts with multi-million population administrative datasets.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Ankur Krishnan",
     "affiliation": "Heidelberg University",
-    "role_type": "Health Architect",
+    "role_type": "Surveillance Lead",
     "matched_pillars": [
       1,
       6
     ],
     "relevance_score": 8,
-    "evidence_summary": "Operated and demonstrated federated data network workflows for infectious disease epidemiology and antimicrobial surveillance using ECRAID-Base studies and the OHDSI OMOP-CDM stack.",
+    "evidence_summary": "Led workshops and architectural implementations for Ecraid focusing on FAIR-by-design federated data networks, OMOP-CDM workflows, and infectious disease surveillance for ventilator-associated pneumonia and antimicrobial resistance.",
     "public_links": [
       "https://doi.org/10.5281/zenodo.23559888",
       "https://openalex.org/W7223692534",
@@ -127,12 +221,12 @@
       "https://orcid.org/0000-0001-7531-5689",
       "https://orcid.org/0009-0008-2112-974X"
     ],
-    "custom_outreach_hook": "Your work coordinating the Ecraid-CoMeCT workshop on federated OMOP-CDM networks for antimicrobial surveillance and VAP/cUTI studies tackles real-world pathogen tracking challenges.",
+    "custom_outreach_hook": "How do you scale OHDSI network studies across disparate hospital data sources within the Ecraid architecture for real-time antimicrobial surveillance?",
     "source": "openalex",
-    "outreach_message_draft": "Hi Ankur, I came across your work on Your work coordinating the Ecraid-CoMeCT workshop on federated OMOP-CDM networks for antimicrobial surveillance and VAP/cUTI studies tackles real-world pathogen tracking challenges. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
+    "outreach_message_draft": "Hi Ankur, I came across your work on How do you scale OHDSI network studies across disparate hospital data sources within the Ecraid architecture for real-time antimicrobial surveillance. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Daniel Kapitan",
@@ -154,30 +248,54 @@
     "source": "openalex",
     "outreach_message_draft": "Hi Daniel,\n\nI came across your recent work and was especially interested in this detail: What mediator architecture do you recommend when running OMOP and FHIR side-by-side in constrained LMIC federated learning environments?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
+  },
+  {
+    "candidate_name": "David Lim",
+    "affiliation": "Curtin University",
+    "role_type": "Data Engineer",
+    "matched_pillars": [
+      3,
+      5
+    ],
+    "relevance_score": 8,
+    "evidence_summary": "Developed interoperable technology and a transparent data catalogue linking pathology and hospital records for over 1 million individuals using encrypted Bloom filter probabilistic record linkage.",
+    "public_links": [
+      "https://doi.org/10.1055/s-0042-1757174",
+      "https://openalex.org/W4298087642",
+      "https://orcid.org/0000-0001-8732-4320",
+      "https://orcid.org/0000-0002-2756-5090",
+      "https://orcid.org/0000-0001-5703-6475"
+    ],
+    "custom_outreach_hook": "What specific data modeling patterns did you implement in the Western Australian CKD data catalogue to seamlessly link multi-provider pathology data over a two-decade longitudinal span?",
+    "source": "openalex",
+    "outreach_message_draft": "Hi David,\n\nI came across your recent work and was especially interested in this detail: What specific data modeling patterns did you implement in the Western Australian CKD data catalogue to seamlessly link multi-provider pathology data over a two-decade longitudinal span?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage, Open Lakehouse & Distributed Query in Healthcare. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "first_seen_utc": "2026-12-07T21:13:18Z",
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "David Sarrat-González",
     "affiliation": "Barcelona Institute for Global Health",
-    "role_type": "Health Architect",
+    "role_type": "Data Engineer",
     "matched_pillars": [
       1
     ],
     "relevance_score": 8,
-    "evidence_summary": "Developed dsOMOP, a collection of DataSHIELD packages combining the OMOP CDM with DataSHIELD to execute disclosure-controlled, federated analyses of standardized clinical data without centralizing raw records.",
+    "evidence_summary": "Created dsOMOP, a suite of DataSHIELD packages that automates the extraction and transformation of OMOP CDM datasets for secure, disclosure-controlled federated analyses.",
     "public_links": [
       "https://doi.org/10.1093/bioinformatics/btaf286",
       "https://openalex.org/W4410106390",
       "https://orcid.org/0000-0002-9064-3303",
       "https://orcid.org/0000-0003-2888-8948"
     ],
-    "custom_outreach_hook": "How does dsOMOP handle the automated extraction and translation of OMOP relational schemas into the R-centric, disclosure-controlled matrix operations required by DataSHIELD?",
+    "custom_outreach_hook": "We are exploring ways to bridge OMOP CDM data directly into federated analysis pipelines like DataSHIELD using your dsOMOP implementation.",
     "source": "openalex",
-    "outreach_message_draft": "Hi David,\n\nI came across your recent work and was especially interested in this detail: How does dsOMOP handle the automated extraction and translation of OMOP relational schemas into the R-centric, disclosure-controlled matrix operations required by DataSHIELD?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi David,\n\nI came across your recent work and was especially interested in this detail: We are exploring ways to bridge OMOP CDM data directly into federated analysis pipelines like DataSHIELD using your dsOMOP implementation.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Dieter Hayn",
@@ -188,65 +306,48 @@
       3
     ],
     "relevance_score": 8,
-    "evidence_summary": "Structured multi-dimensional use cases for privacy-preserving record linkage across distributed European health registries, biobanks, and clinical trials.",
+    "evidence_summary": "Structured and analyzed distributed privacy-preserving record linkage (PPRL) and pseudonymisation frameworks across multi-site biomaterial, registry, and clinical trial architectures.",
     "public_links": [
       "https://doi.org/10.3390/cancers16152696",
       "https://openalex.org/W4401068101",
       "https://orcid.org/0000-0003-1822-9033",
       "https://orcid.org/0000-0001-6066-9708"
     ],
-    "custom_outreach_hook": "Your multi-dimensional framework for distributed pseudonymisation and record linkage aligns closely with our European health data harmonization work.",
+    "custom_outreach_hook": "I read your multidimensional framework for privacy-preserving record linkage across distributed clinical trials and rare disease registries.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Dieter,\n\nI came across your recent work and was especially interested in this detail: Your multi-dimensional framework for distributed pseudonymisation and record linkage aligns closely with our European health data harmonization work.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures, Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Dieter,\n\nI came across your recent work and was especially interested in this detail: I read your multidimensional framework for privacy-preserving record linkage across distributed clinical trials and rare disease registries.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures, Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
-    "candidate_name": "Francisco Lozano",
-    "affiliation": "Universidad Politécnica de Madrid",
-    "role_type": "Data Engineer",
+    "candidate_name": "Emmanuel Roux",
+    "affiliation": "Institut de Recherche pour le Développement",
+    "role_type": "Health Architect",
     "matched_pillars": [
       1,
-      4
+      4,
+      6
     ],
     "relevance_score": 8,
-    "evidence_summary": "Built a federated system within the Horizon Europe SHIELD project utilizing LLM-based multi-agent architectures for automated ETL and mapping of MIMIC-IV and ELSA datasets into OMOP and FHIR standards.",
+    "evidence_summary": "Co-developed an interdisciplinary application profile and knowledge graph-based resource discovery catalogue combining multi-domain metadata standards for One Health and Planetary Health initiatives under the MOSAIC project.",
     "public_links": [
-      "https://doi.org/10.3233/shti260208",
-      "https://openalex.org/W7161973009",
-      "https://orcid.org/0000-0001-7115-9594"
+      "https://hal.science/hal-05654668v1",
+      "https://openalex.org/W7205642150",
+      "https://orcid.org/0000-0003-2266-8207",
+      "https://orcid.org/0000-0001-5797-7734",
+      "https://orcid.org/0000-0002-4671-109X",
+      "https://hal.science/hal-05708613v1",
+      "https://openalex.org/W7208802906",
+      "https://orcid.org/0000-0002-3220-4943",
+      "https://orcid.org/0000-0002-7484-2441"
     ],
-    "custom_outreach_hook": "Your work on LLM-based multi-agent systems for automated ETL into OMOP and FHIR within the SHIELD project is an innovative approach to scaling clinical data harmonization.",
+    "custom_outreach_hook": "How are you mapping disparate metadata standards across animal, human, and environmental health domains into your knowledge graph resource catalog in the MOSAIC project?",
     "source": "openalex",
-    "outreach_message_draft": "Hi Francisco,\n\nI came across your recent work and was especially interested in this detail: Your work on LLM-based multi-agent systems for automated ETL into OMOP and FHIR within the SHIELD project is an innovative approach to scaling clinical data harmonization.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures, One Health or Multi-Domain Knowledge Graphs & Ontologies. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Emmanuel,\n\nI came across your recent work and was especially interested in this detail: How are you mapping disparate metadata standards across animal, human, and environmental health domains into your knowledge graph resource catalog in the MOSAIC project?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around One Health or Multi-Domain Knowledge Graphs & Ontologies. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
-  },
-  {
-    "candidate_name": "Guohui Xiao",
-    "affiliation": "University of Oslo",
-    "role_type": "Data Engineer",
-    "matched_pillars": [
-      1,
-      4
-    ],
-    "relevance_score": 8,
-    "evidence_summary": "Developed FHIR-Ontop-OMOP, a system exposing OMOP CDM relational databases into virtual clinical knowledge graphs compliant with the FHIR RDF specification using MIMIC-III.",
-    "public_links": [
-      "https://doi.org/10.1016/j.jbi.2022.104201",
-      "https://openalex.org/W4295008943",
-      "https://orcid.org/0000-0002-5115-4769",
-      "https://orcid.org/0000-0002-6840-9756",
-      "https://orcid.org/0000-0003-1775-9921"
-    ],
-    "custom_outreach_hook": "Your FHIR-Ontop-OMOP system for exposing relational OMOP repositories into virtual clinical knowledge graphs via semantic web standards offers an elegant solution for explainable AI in healthcare.",
-    "source": "openalex",
-    "outreach_message_draft": "Hi Guohui,\n\nI came across your recent work and was especially interested in this detail: Your FHIR-Ontop-OMOP system for exposing relational OMOP repositories into virtual clinical knowledge graphs via semantic web standards offers an elegant solution for explainable AI in healthcare.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures, One Health or Multi-Domain Knowledge Graphs & Ontologies. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
-    "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Heidi Abbas",
@@ -268,8 +369,55 @@
     "source": "openalex",
     "outreach_message_draft": "Hi Heidi, I came across your work on We are keen to learn from your operational experience in distinguishing official from unofficial event updates captured via social media channels during large-scale public health emergencies. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
+  },
+  {
+    "candidate_name": "Ifani Pinto Nada",
+    "affiliation": "Karolinska Institutet",
+    "role_type": "Data Engineer",
+    "matched_pillars": [
+      1,
+      4
+    ],
+    "relevance_score": 8,
+    "evidence_summary": "Developed a generic Design Science Research Methodology process for harmonizing complex, heterogeneous cancer data into the OMOP Common Data Model, addressing granular and unstructured data mapping challenges.",
+    "public_links": [
+      "https://doi.org/10.1038/s41598-026-53570-9",
+      "https://openalex.org/W7162144779",
+      "https://orcid.org/0009-0003-5878-6851",
+      "https://orcid.org/0000-0002-5717-0647"
+    ],
+    "custom_outreach_hook": "What specific oncology-specific terminology mapping rules did you implement within your 5-step DSRM harmonization framework for OMOP CDM?",
+    "source": "openalex",
+    "outreach_message_draft": "Hi Ifani,\n\nI came across your recent work and was especially interested in this detail: What specific oncology-specific terminology mapping rules did you implement within your 5-step DSRM harmonization framework for OMOP CDM?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures, One Health or Multi-Domain Knowledge Graphs & Ontologies. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "first_seen_utc": "2026-12-03T12:41:56Z",
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
+  },
+  {
+    "candidate_name": "Jordi Rambla",
+    "affiliation": "Universitat Pompeu Fabra",
+    "role_type": "Health Architect",
+    "matched_pillars": [
+      1,
+      4
+    ],
+    "relevance_score": 8,
+    "evidence_summary": "Contributed to the design and specification of Beacon v2, establishing a federated data discovery protocol bridging genomic variant queries with clinical data standards like OMOP and FHIR.",
+    "public_links": [
+      "https://doi.org/10.1002/humu.24369",
+      "https://openalex.org/W4220796461",
+      "https://orcid.org/0000-0001-9091-257X",
+      "https://orcid.org/0000-0002-9903-4248",
+      "https://orcid.org/0000-0001-8348-2524"
+    ],
+    "custom_outreach_hook": "How does Beacon v2 handle handover mechanisms when integrating distributed genomic discoveries with OMOP-based phenotypic data repositories?",
+    "source": "openalex",
+    "outreach_message_draft": "Hi Jordi,\n\nI came across your recent work and was especially interested in this detail: How does Beacon v2 handle handover mechanisms when integrating distributed genomic discoveries with OMOP-based phenotypic data repositories?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures, One Health or Multi-Domain Knowledge Graphs & Ontologies. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "first_seen_utc": "2026-12-07T21:13:18Z",
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Keith A. Marsolo",
@@ -312,8 +460,8 @@
     "source": "openalex",
     "outreach_message_draft": "Hi Kui,\n\nI came across your recent work and was especially interested in this detail: Building evidence-level tagging and MeSH alignment directly into the Neo4j KBD knowledge graph pipeline is a great approach for traceable One Health data engineering.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around One Health or Multi-Domain Knowledge Graphs & Ontologies. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Liuyang Yang",
@@ -346,7 +494,7 @@
       1
     ],
     "relevance_score": 8,
-    "evidence_summary": "Implemented an ETL process utilizing Pentaho Data Integration and SQL to ingest and harmonize COVID-19 sero-surveillance data from the Nairobi Urban Health and Demographic Surveillance System into the OMOP CDM.",
+    "evidence_summary": "Engineered Pentaho Data Integration and SQL ETL workflows to map Nairobi Urban HDSS COVID-19 sero-surveillance data into the OMOP CDM utilizing OHDSI tools.",
     "public_links": [
       "https://doi.org/10.3389/fdgth.2025.1423621",
       "https://openalex.org/W4406906295",
@@ -354,12 +502,12 @@
       "https://orcid.org/0000-0002-9978-5690",
       "https://orcid.org/0000-0001-9437-0894"
     ],
-    "custom_outreach_hook": "How did you structure your Pentaho and SQL data pipelines to capture longitudinal antibody test results alongside demographic data from the Nairobi HDSS database?",
+    "custom_outreach_hook": "Your hands-on ETL pipeline design using Pentaho and RabbitInAHat for the Nairobi Urban HDSS sero-surveillance data is a fantastic blueprint.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Michael,\n\nI came across your recent work and was especially interested in this detail: How did you structure your Pentaho and SQL data pipelines to capture longitudinal antibody test results alongside demographic data from the Nairobi HDSS database?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Michael,\n\nI came across your recent work and was especially interested in this detail: Your hands-on ETL pipeline design using Pentaho and RabbitInAHat for the Nairobi Urban HDSS sero-surveillance data is a fantastic blueprint.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Oliver W Morgan",
@@ -369,7 +517,7 @@
       6
     ],
     "relevance_score": 8,
-    "evidence_summary": "Spearheaded global initiatives at the WHO to advance pandemic and epidemic intelligence architectures, integrating multisource early-warning signal triage and collaborative surveillance networks.",
+    "evidence_summary": "Led global public health strategies and frameworks for enhancing pandemic and epidemic intelligence systems at the World Health Organization.",
     "public_links": [
       "https://doi.org/10.1038/s41591-022-01900-5",
       "https://openalex.org/W4283659498",
@@ -377,12 +525,12 @@
       "https://orcid.org/0000-0002-7984-2088",
       "https://orcid.org/0000-0002-7730-899X"
     ],
-    "custom_outreach_hook": "Your work on scaling global pandemic and epidemic intelligence at the WHO provides a blueprint for operationalizing multi-source early warning architectures.",
+    "custom_outreach_hook": "Your strategic vision on modernizing global pandemic and epidemic intelligence underscores the need for scalable, multi-source surveillance architectures.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Oliver, I came across your work on Your work on scaling global pandemic and epidemic intelligence at the WHO provides a blueprint for operationalizing multi-source early warning architectures. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
+    "outreach_message_draft": "Hi Oliver, I came across your work on Your strategic vision on modernizing global pandemic and epidemic intelligence underscores the need for scalable, multi-source surveillance architectures. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Pedro Mateus",
@@ -392,7 +540,7 @@
       1
     ],
     "relevance_score": 8,
-    "evidence_summary": "Engineered an ETL pipeline for data harmonization across nine Dutch dementia cohorts, mapping heterogeneous records into the OMOP Common Data Model to run decentralized federated learning algorithms.",
+    "evidence_summary": "Built a federated learning infrastructure and automated ETL pipelines mapping nine Dutch dementia cohorts to the OMOP common data model.",
     "public_links": [
       "https://doi.org/10.1016/j.jbi.2024.104661",
       "https://openalex.org/W4399030346",
@@ -400,35 +548,12 @@
       "https://orcid.org/0000-0001-8260-8762",
       "https://orcid.org/0000-0002-9950-5759"
     ],
-    "custom_outreach_hook": "What were the most difficult cohort-specific fields to reconcile during your ETL mapping into the OMOP CDM vocabulary for the Dutch dementia consortium?",
+    "custom_outreach_hook": "We'd love to discuss your ETL pipeline implementation challenges when standardizing heterogeneous cohort data into the OMOP CDM across Dutch medical centers.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Pedro,\n\nI came across your recent work and was especially interested in this detail: What were the most difficult cohort-specific fields to reconcile during your ETL mapping into the OMOP CDM vocabulary for the Dutch dementia consortium?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Pedro,\n\nI came across your recent work and was especially interested in this detail: We'd love to discuss your ETL pipeline implementation challenges when standardizing heterogeneous cohort data into the OMOP CDM across Dutch medical centers.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
-  },
-  {
-    "candidate_name": "Rudolf N. Cardinal",
-    "affiliation": "University of Cambridge",
-    "role_type": "Health Architect",
-    "matched_pillars": [
-      3
-    ],
-    "relevance_score": 8,
-    "evidence_summary": "Developed an open-source Bayesian matching technique capable of de-identified probabilistic and deterministic record linkage across multiple NHS trust medical records without sharing direct identifiers.",
-    "public_links": [
-      "https://doi.org/10.1186/s12911-023-02176-6",
-      "https://openalex.org/W4372271485",
-      "https://orcid.org/0000-0002-8751-5167",
-      "https://orcid.org/0000-0001-9614-3812",
-      "https://orcid.org/0000-0003-2447-8263"
-    ],
-    "custom_outreach_hook": "How does your open-source Bayesian matching framework handle fuzzy date-of-birth representations and multi-part surname variations when scaling across distributed health trusts?",
-    "source": "openalex",
-    "outreach_message_draft": "Hi Rudolf,\n\nI came across your recent work and was especially interested in this detail: How does your open-source Bayesian matching framework handle fuzzy date-of-birth representations and multi-part surname variations when scaling across distributed health trusts?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
-    "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "samkodes",
@@ -438,17 +563,17 @@
       3
     ],
     "relevance_score": 8,
-    "evidence_summary": "Proposed and designed feature enhancements for Splink to support semi-deterministic and semi-supervised record linkage, allowing prior domain knowledge and clerical review feedback to guide Expectation-Maximization parameter estimation.",
+    "evidence_summary": "Proposed architectural enhancements for semi-deterministic and semi-supervised probabilistic record linkage in Splink using prior knowledge and deterministic rules to guide the EM algorithm.",
     "public_links": [
       "https://github.com/moj-analytical-services/splink/issues/2030",
       "https://github.com/samkodes"
     ],
-    "custom_outreach_hook": "Have you tested your proposed semi-supervised active learning framework for Splink on messy healthcare datasets containing partial unique IDs like health card numbers?",
+    "custom_outreach_hook": "I saw your feature proposal on incorporating semi-deterministic matching rules into Splink's Expectation-Maximisation framework—how are you handling prior knowledge integration for noisy health record linkages?",
     "source": "github_issue",
-    "outreach_message_draft": "Hi samkodes,\n\nI came across your recent work and was especially interested in this detail: Have you tested your proposed semi-supervised active learning framework for Splink on messy healthcare datasets containing partial unique IDs like health card numbers?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi samkodes,\n\nI came across your recent work and was especially interested in this detail: I saw your feature proposal on incorporating semi-deterministic matching rules into Splink's Expectation-Maximisation framework—how are you handling prior knowledge integration for noisy health record linkages?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Sean M. Randall",
@@ -458,19 +583,19 @@
       3
     ],
     "relevance_score": 8,
-    "evidence_summary": "Conducted large-scale blinded evaluations of privacy-preserving record linkage (PPRL) using Bloom filters on hospital morbidity and death registration data collections.",
+    "evidence_summary": "Conducted blinded evaluations of privacy-preserving record linkage (PPRL) using Bloom filters on large-scale hospital morbidity and death registration datasets, demonstrating high alignment with un-encoded linkage baselines.",
     "public_links": [
       "https://doi.org/10.1186/s12874-022-01510-2",
       "https://openalex.org/W4206009022",
       "https://orcid.org/0000-0002-2756-5090",
       "https://orcid.org/0000-0002-7514-8646"
     ],
-    "custom_outreach_hook": "We'd love to discuss how your operational findings on Bloom filter-based PPRL apply to multi-site federated datasets where clear-text identifiers cannot be shared.",
+    "custom_outreach_hook": "I noticed your evaluation of privacy-preserving record linkage using Bloom filters on the Western Australian Hospital Morbidity Data Collection.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Sean,\n\nI came across your recent work and was especially interested in this detail: We'd love to discuss how your operational findings on Bloom filter-based PPRL apply to multi-site federated datasets where clear-text identifiers cannot be shared.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Sean,\n\nI came across your recent work and was especially interested in this detail: I noticed your evaluation of privacy-preserving record linkage using Bloom filters on the Western Australian Hospital Morbidity Data Collection.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Shaun J. Grannis",
@@ -480,7 +605,7 @@
       3
     ],
     "relevance_score": 8,
-    "evidence_summary": "Researched and evaluated probabilistic privacy-preserving record linkage enhancements, focusing on missing data handling, field correlations, and nearness comparisons to optimize matching accuracy across fragmented health repositories.",
+    "evidence_summary": "Researched and evaluated privacy-preserving record linkage methodologies, incorporating nearness comparisons, field frequency adjustments, and conditional dependence modeling for fragmented health records.",
     "public_links": [
       "https://doi.org/10.25302/05.2023.me.2017c16425",
       "https://openalex.org/W4376867166",
@@ -488,22 +613,45 @@
       "https://orcid.org/0000-0002-4025-6401",
       "https://orcid.org/0000-0002-1547-3041"
     ],
-    "custom_outreach_hook": "When incorporating conditional dependencies between fields like first name and sex in probabilistic PPRL models, how do you prevent cascading errors on noisy records?",
+    "custom_outreach_hook": "Your work addressing conditional dependencies between fields like first name and sex during probabilistic record linkage offers a compelling framework for improving match accuracy.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Shaun,\n\nI came across your recent work and was especially interested in this detail: When incorporating conditional dependencies between fields like first name and sex in probabilistic PPRL models, how do you prevent cascading errors on noisy records?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Shaun,\n\nI came across your recent work and was especially interested in this detail: Your work addressing conditional dependencies between fields like first name and sex during probabilistic record linkage offers a compelling framework for improving match accuracy.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
+  },
+  {
+    "candidate_name": "Shumin Han",
+    "affiliation": "Liaoning Shihua University",
+    "role_type": "Data Engineer",
+    "matched_pillars": [
+      3
+    ],
+    "relevance_score": 8,
+    "evidence_summary": "Developed a privacy-preserving record linkage (PPRL) architecture utilizing Bloom filters combined with boolean and arithmetic secret sharing stored on IPFS, coordinated via blockchain smart contracts.",
+    "public_links": [
+      "https://doi.org/10.3390/asi8040092",
+      "https://openalex.org/W4411960685",
+      "https://orcid.org/0000-0001-5602-9863",
+      "https://orcid.org/0000-0003-1406-1237",
+      "https://orcid.org/0000-0003-1261-3114"
+    ],
+    "custom_outreach_hook": "How do you handle performance bottlenecks when running secret sharing similarity calculations locally against IPFS-stored Bloom filters in your PPRL pipeline?",
+    "source": "openalex",
+    "outreach_message_draft": "Hi Shumin,\n\nI came across your recent work and was especially interested in this detail: How do you handle performance bottlenecks when running secret sharing similarity calculations locally against IPFS-stored Bloom filters in your PPRL pipeline?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "first_seen_utc": "2026-12-03T12:41:56Z",
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Sylvia Kiwuwa-Muyingo",
     "affiliation": "African Population and Health Research Center",
-    "role_type": "Health Architect",
+    "role_type": "Surveillance Lead",
     "matched_pillars": [
       1
     ],
     "relevance_score": 8,
-    "evidence_summary": "Operated and implemented the INSPIRE platform (PEACH) leveraging the OMOP Common Data Model as a cloud-based Platform as a Service for harmonizing COVID-19 data across research organizations in Kenya and Malawi.",
+    "evidence_summary": "Operated and implemented the INSPIRE Platform for evaluation of COVID-19 Harmonized data (PEACH), leveraging the OMOP CDM as a cloud PaaS across Kenya and Malawi.",
     "public_links": [
       "https://doi.org/10.3389/fpubh.2023.1116682",
       "https://openalex.org/W4380077406",
@@ -511,12 +659,12 @@
       "https://orcid.org/0000-0001-5918-4914",
       "https://orcid.org/0000-0001-9437-0894"
     ],
-    "custom_outreach_hook": "How did you manage vocabulary mapping discrepancies using USAGI and ATHENA during the multi-site deployment of the PEACH OMOP CDM platform across Kenya and Malawi?",
+    "custom_outreach_hook": "Your work deploying the INSPIRE PaaS for COVID-19 harmonization across Kenya and Malawi offers valuable lessons for multi-country OMOP federation.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Sylvia,\n\nI came across your recent work and was especially interested in this detail: How did you manage vocabulary mapping discrepancies using USAGI and ATHENA during the multi-site deployment of the PEACH OMOP CDM platform across Kenya and Malawi?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Sylvia,\n\nI came across your recent work and was especially interested in this detail: Your work deploying the INSPIRE PaaS for COVID-19 harmonization across Kenya and Malawi offers valuable lessons for multi-country OMOP federation.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "uber",
@@ -526,41 +674,20 @@
       2
     ],
     "relevance_score": 8,
-    "evidence_summary": "Maintained and engineered the H3 hexagonal hierarchical geospatial indexing system widely utilized for spatial joins across mobility, environmental, and epidemiological surveillance pipelines.",
+    "evidence_summary": "Maintains h3-js, providing a JavaScript/Emscripten implementation of Uber's hexagonal hierarchical spatial indexing system which is heavily utilized for multi-domain spatial joins in environmental and epidemic intelligence architectures.",
     "public_links": [
       "https://github.com/uber/h3",
       "https://github.com/uber",
-      "https://h3geo.org"
+      "https://h3geo.org",
+      "https://github.com/uber/h3-js",
+      "https://uber.github.io/h3"
     ],
-    "custom_outreach_hook": "What resolution tier of H3 do you typically see public health engineers selecting for balancing spatial privacy with disease incidence aggregation in environmental joins?",
+    "custom_outreach_hook": "I saw your work maintaining h3-js—we are looking at leveraging H3 hierarchical hexagonal spatial indexing for fast multi-domain climate and disease joins in our epidemic surveillance lakehouse architecture.",
     "source": "github_repository",
-    "outreach_message_draft": "Hi uber,\n\nI came across your recent work and was especially interested in this detail: What resolution tier of H3 do you typically see public health engineers selecting for balancing spatial privacy with disease incidence aggregation in environmental joins?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Spatio-Temporal Indexing for Health/Environment. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi uber,\n\nI came across your recent work and was especially interested in this detail: I saw your work maintaining h3-js—we are looking at leveraging H3 hierarchical hexagonal spatial indexing for fast multi-domain climate and disease joins in our epidemic surveillance lakehouse architecture.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Spatio-Temporal Indexing for Health/Environment. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
-  },
-  {
-    "candidate_name": "Umberto Tachinardi",
-    "affiliation": "University of Cincinnati",
-    "role_type": "Health Architect",
-    "matched_pillars": [
-      1,
-      3
-    ],
-    "relevance_score": 8,
-    "evidence_summary": "Operationalized privacy-preserving record linkage workflows within the National COVID Cohort Collaborative (N3C) Data Enclave using a Linkage Honest Broker to securely deduplicate and link multi-institutional EHRs and external datasets via hashed tokens.",
-    "public_links": [
-      "https://doi.org/10.1002/lrh2.10404",
-      "https://openalex.org/W4390805822",
-      "https://orcid.org/0000-0001-6205-3800",
-      "https://orcid.org/0000-0002-8093-6639"
-    ],
-    "custom_outreach_hook": "What architectural patterns did the Regenstrief Institute use for the Linkage Honest Broker to execute deduplication and cohort discovery across N3C without exposing clear-text PHI?",
-    "source": "openalex",
-    "outreach_message_draft": "Hi Umberto,\n\nI came across your recent work and was especially interested in this detail: What architectural patterns did the Regenstrief Institute use for the Linkage Honest Broker to execute deduplication and cohort discovery across N3C without exposing clear-text PHI?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures, Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
-    "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Vincent Armant",
@@ -581,8 +708,8 @@
     "source": "openalex",
     "outreach_message_draft": "Hi Vincent,\n\nI came across your recent work and was especially interested in this detail: How do you handle contextual qualifiers like mechanisms and conditions within the RDF representation of MOSAIC-KG for your climate-health RAG pipelines?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around One Health or Multi-Domain Knowledge Graphs & Ontologies. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Xiaochun Li",
@@ -592,7 +719,7 @@
       3
     ],
     "relevance_score": 8,
-    "evidence_summary": "Developed and validated a data-adaptive Fellegi-Sunter model for probabilistic record linkage incorporating missing at random (MAR) assumptions across health information exchange and public health registry scenarios.",
+    "evidence_summary": "Adapted the Fellegi-Sunter model for probabilistic record linkage to accommodate missing data using the missing at random (MAR) assumption, validating performance across health information exchange and public health registry deduplication use cases.",
     "public_links": [
       "https://doi.org/10.2196/33775",
       "https://openalex.org/W4288477664",
@@ -600,12 +727,12 @@
       "https://orcid.org/0000-0002-4025-6401",
       "https://orcid.org/0000-0002-8093-6639"
     ],
-    "custom_outreach_hook": "Your work adapting the Fellegi-Sunter model to handle missing data under the MAR assumption is highly relevant to our probabilistic record linkage pipelines linking fragmented health registries.",
+    "custom_outreach_hook": "I saw your work adapting the Fellegi-Sunter model to incorporate the missing at random (MAR) assumption for real-world health information exchange record linkage and public health registry deduplication.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Xiaochun,\n\nI came across your recent work and was especially interested in this detail: Your work adapting the Fellegi-Sunter model to handle missing data under the MAR assumption is highly relevant to our probabilistic record linkage pipelines linking fragmented health registries.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Xiaochun,\n\nI came across your recent work and was especially interested in this detail: I saw your work adapting the Fellegi-Sunter model to incorporate the missing at random (MAR) assumption for real-world health information exchange record linkage and public health registry deduplication.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "zmbc",
@@ -615,27 +742,27 @@
       3
     ],
     "relevance_score": 8,
-    "evidence_summary": "Identified and troubleshot edge-cases in Splink's Expectation-Maximization pipeline where salting partitions in blocking rules were silently ignored, impacting distributed record linkage performance on unbalanced partitions.",
+    "evidence_summary": "Identified and debugged execution gaps in Splink where blocking rules utilizing salting partitions were silently ignored during parameter estimation via Expectation-Maximisation.",
     "public_links": [
       "https://github.com/moj-analytical-services/splink/issues/1817",
       "https://github.com/zmbc"
     ],
-    "custom_outreach_hook": "How did you end up resolving the challenge of unbalanced partitions during the EM training phase when working with salted blocking rules in Splink?",
+    "custom_outreach_hook": "Your catch regarding how EM in Splink silently ignores salting partitions highlights critical edge cases when scaling record linkage jobs across large health datasets.",
     "source": "github_issue",
-    "outreach_message_draft": "Hi zmbc,\n\nI came across your recent work and was especially interested in this detail: How did you end up resolving the challenge of unbalanced partitions during the EM training phase when working with salted blocking rules in Splink?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi zmbc,\n\nI came across your recent work and was especially interested in this detail: Your catch regarding how EM in Splink silently ignores salting partitions highlights critical edge cases when scaling record linkage jobs across large health datasets.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Aditi Pathak",
     "affiliation": "American Institutes for Research",
-    "role_type": "Health Architect",
+    "role_type": "Surveillance Lead",
     "matched_pillars": [
       3
     ],
     "relevance_score": 7,
-    "evidence_summary": "Evaluated the landscape, accuracy, and scalability of privacy-preserving record linkage (PPRL) applications across large public health systems like PCORnet and N3C.",
+    "evidence_summary": "Conducted a comprehensive literature scan and expert interviews evaluating privacy-preserving record linkage (PPRL) applications across large-scale public health systems like PCORnet and CDC COVID-19 data pipelines.",
     "public_links": [
       "https://doi.org/10.1093/jamia/ocae196",
       "https://openalex.org/W4401041265",
@@ -643,12 +770,12 @@
       "https://orcid.org/0009-0006-9406-732X",
       "https://orcid.org/0000-0001-6645-664X"
     ],
-    "custom_outreach_hook": "Your synthesis of large-scale PPRL implementations across networks like PCORnet provides invaluable governance and adoption insights.",
+    "custom_outreach_hook": "I read your synthesis on privacy-preserving record linkage for public health action, particularly your analysis of large-scale implementations across PCORnet and CDC COVID-19 databases.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Aditi,\n\nI came across your recent work and was especially interested in this detail: Your synthesis of large-scale PPRL implementations across networks like PCORnet provides invaluable governance and adoption insights.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Aditi,\n\nI came across your recent work and was especially interested in this detail: I read your synthesis on privacy-preserving record linkage for public health action, particularly your analysis of large-scale implementations across PCORnet and CDC COVID-19 databases.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Arthur Pedrini",
@@ -658,17 +785,40 @@
       6
     ],
     "relevance_score": 7,
-    "evidence_summary": "Developed a two-stage Large Language Model pipeline to automatically generate and validate a Silver Standard dataset from unannotated news reports for event-based surveillance of avian influenza weak signals.",
+    "evidence_summary": "Investigated automated annotation and classification of weak signals in avian influenza event-based surveillance using a two-stage Large Language Model pipeline and RoBERTa classifiers.",
     "public_links": [
       "http://agritrop.cirad.fr/619630/",
       "https://openalex.org/W7222385015"
     ],
-    "custom_outreach_hook": "How did you manage the false positive trade-offs when filtering weak signals with your two-stage LLM annotator and judge module for avian influenza surveillance?",
+    "custom_outreach_hook": "Your work on using a two-stage LLM pipeline to filter synthetic noise for avian influenza weak signals in event-based surveillance highlights the exact trade-offs we face in multi-source signal triage.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Arthur, I came across your work on How did you manage the false positive trade-offs when filtering weak signals with your two-stage LLM annotator and judge module for avian influenza surveillance. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
+    "outreach_message_draft": "Hi Arthur, I came across your work on Your work on using a two-stage LLM pipeline to filter synthetic noise for avian influenza weak signals in event-based surveillance highlights the exact trade-offs we face in multi-source signal triage. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
+  },
+  {
+    "candidate_name": "Aurora Hirvonen",
+    "affiliation": "University of Milan",
+    "role_type": "Surveillance Lead",
+    "matched_pillars": [
+      6
+    ],
+    "relevance_score": 7,
+    "evidence_summary": "Authored a perspective paper exploring the institutional integration of wastewater-based epidemiology (WBE) as a One Health surveillance tool and predictive modeling catalyst.",
+    "public_links": [
+      "https://doi.org/10.1021/envhealth.6c00017",
+      "https://openalex.org/W7163557014",
+      "https://orcid.org/0009-0003-4531-1857",
+      "https://orcid.org/0000-0003-2344-6032",
+      "https://orcid.org/0000-0002-4495-3183"
+    ],
+    "custom_outreach_hook": "Your analysis on scaling wastewater-based epidemiology into institutional public health frameworks touches upon core multi-domain intelligence challenges.",
+    "source": "openalex",
+    "outreach_message_draft": "Hi Aurora, I came across your work on Your analysis on scaling wastewater-based epidemiology into institutional public health frameworks touches upon core multi-domain intelligence challenges. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
+    "first_seen_utc": "2026-12-07T21:13:18Z",
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "C. Jason McKnight",
@@ -699,112 +849,62 @@
       3
     ],
     "relevance_score": 7,
-    "evidence_summary": "Assessed methodology for privacy-preserving record linkage comparing encrypted token pipelines against traditional deterministic and probabilistic linkage gold standards for NCHS survey data.",
+    "evidence_summary": "Assessed privacy-preserving record linkage (PPRL) methodologies comparing survey data linkage to administrative gold standards at the National Center for Health Statistics (NCHS) and National Death Index.",
     "public_links": [
       "https://doi.org/10.3233/sji-210891",
       "https://openalex.org/W4214624165",
       "https://orcid.org/0000-0001-9475-6498",
       "https://orcid.org/0000-0001-5753-3121"
     ],
-    "custom_outreach_hook": "We're exploring precision/recall trade-offs in PPRL token selection similar to your methodological assessments with NCHS data.",
+    "custom_outreach_hook": "I noted your methodological assessment of privacy-preserving record linkage for joining survey data to the National Death Index.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Dean,\n\nI came across your recent work and was especially interested in this detail: We're exploring precision/recall trade-offs in PPRL token selection similar to your methodological assessments with NCHS data.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Dean,\n\nI came across your recent work and was especially interested in this detail: I noted your methodological assessment of privacy-preserving record linkage for joining survey data to the National Death Index.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
-  },
-  {
-    "candidate_name": "Emmanuel Roux",
-    "affiliation": "Institut de Recherche pour le Développement",
-    "role_type": "Health Architect",
-    "matched_pillars": [
-      1,
-      4
-    ],
-    "relevance_score": 7,
-    "evidence_summary": "Designed conceptual frameworks and open-science methods within the Horizon Europe MOSAIC project to formalize multi-sectoral environment-health relationships and knowledge corpora across diverse study areas.",
-    "public_links": [
-      "https://hal.science/hal-05654668v1",
-      "https://openalex.org/W7205642150",
-      "https://orcid.org/0000-0003-2266-8207",
-      "https://orcid.org/0000-0001-5797-7734",
-      "https://orcid.org/0000-0002-4671-109X",
-      "https://hal.science/hal-05708613v1",
-      "https://openalex.org/W7208802906",
-      "https://orcid.org/0000-0002-3220-4943",
-      "https://orcid.org/0000-0002-7484-2441"
-    ],
-    "custom_outreach_hook": "The MOSAIC framework for harmonizing local and academic knowledge into actionable environment-health effect chains aligns closely with our multi-domain knowledge graph goals.",
-    "source": "openalex",
-    "outreach_message_draft": "Hi Emmanuel,\n\nI came across your recent work and was especially interested in this detail: The MOSAIC framework for harmonizing local and academic knowledge into actionable environment-health effect chains aligns closely with our multi-domain knowledge graph goals.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around One Health or Multi-Domain Knowledge Graphs & Ontologies. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
-    "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Felipe Castano Gonzalez",
     "affiliation": "University of Calgary",
-    "role_type": "Data Engineer",
+    "role_type": "Applied Epidemiologist",
     "matched_pillars": [
       3
     ],
     "relevance_score": 7,
-    "evidence_summary": "Evaluated and benchmarked privacy-preserving record linkage methods using regular and hardened Bloom filters on real-world homelessness administrative data, comparing supervised models against the unsupervised Fellegi-Sunter model.",
+    "evidence_summary": "Evaluated privacy-preserving record linkage methods using regular and hardened Bloom filters on complex homelessness administrative data, comparing supervised machine learning models with the Fellegi-Sunter model.",
     "public_links": [
       "https://doi.org/10.11575/prism/51943",
       "https://hdl.handle.net/1880/125876",
       "https://openalex.org/W7212187121"
     ],
-    "custom_outreach_hook": "Your work on hardened Bloom filters mitigating frequency-based attacks while retaining high pairwise F1 scores is compelling—how do you approach tuning thresholds for unsupervised Fellegi-Sunter models on sparse datasets?",
+    "custom_outreach_hook": "Your evaluation of hardened versus regular Bloom filters in Calgary's administrative data linkage provides great insights into balancing frequency-based attack mitigation with F1 linkage accuracy.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Felipe,\n\nI came across your recent work and was especially interested in this detail: Your work on hardened Bloom filters mitigating frequency-based attacks while retaining high pairwise F1 scores is compelling—how do you approach tuning thresholds for unsupervised Fellegi-Sunter models on sparse datasets?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Felipe,\n\nI came across your recent work and was especially interested in this detail: Your evaluation of hardened versus regular Bloom filters in Calgary's administrative data linkage provides great insights into balancing frequency-based attack mitigation with F1 linkage accuracy.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Francesco Cremonesi",
     "affiliation": "Institut national de recherche en sciences et technologies du numérique",
-    "role_type": "Data Engineer",
+    "role_type": "Health Architect",
     "matched_pillars": [
       1
     ],
     "relevance_score": 7,
-    "evidence_summary": "Designed practical multimodal health data modeling approaches to support federated learning health platforms across heterogeneous institutions.",
+    "evidence_summary": "Designed a practical technical approach and architectural framework for multimodal health data modeling within a federated-learning healthcare platform.",
     "public_links": [
       "https://doi.org/10.1016/j.jbi.2023.104338",
       "https://openalex.org/W4362603537",
       "https://orcid.org/0000-0003-1027-485X",
       "https://orcid.org/0000-0002-5245-8238"
     ],
-    "custom_outreach_hook": "What specific data modeling strategies did you implement to handle missing modalities when structuring decentralized federated learning pipelines?",
+    "custom_outreach_hook": "We'd love to connect on how your multimodal health data modeling approach handles schema heterogeneity across federated nodes.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Francesco,\n\nI came across your recent work and was especially interested in this detail: What specific data modeling strategies did you implement to handle missing modalities when structuring decentralized federated learning pipelines?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Francesco,\n\nI came across your recent work and was especially interested in this detail: We'd love to connect on how your multimodal health data modeling approach handles schema heterogeneity across federated nodes.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
-  },
-  {
-    "candidate_name": "Ifani Pinto Nada",
-    "affiliation": "Karolinska Institutet",
-    "role_type": "Data Engineer",
-    "matched_pillars": [
-      1
-    ],
-    "relevance_score": 7,
-    "evidence_summary": "Developed a generic design science research methodology for harmonizing complex and heterogeneous cancer data into the OMOP Common Data Model.",
-    "public_links": [
-      "https://doi.org/10.1038/s41598-026-53570-9",
-      "https://openalex.org/W7162144779",
-      "https://orcid.org/0009-0003-5878-6851",
-      "https://orcid.org/0000-0002-5717-0647"
-    ],
-    "custom_outreach_hook": "Your 5-step cancer data harmonization framework for OMOP CDM addresses major structural hurdles in oncology real-world data pipelines.",
-    "source": "openalex",
-    "outreach_message_draft": "Hi Ifani,\n\nI came across your recent work and was especially interested in this detail: Your 5-step cancer data harmonization framework for OMOP CDM addresses major structural hurdles in oncology real-world data pipelines.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
-    "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Jordi Rambla",
@@ -830,6 +930,28 @@
     "scouted_at": "2026-12-03T12:41:56Z"
   },
   {
+    "candidate_name": "Opeayo Ogundiran",
+    "affiliation": "World Health Organization",
+    "role_type": "Surveillance Lead",
+    "matched_pillars": [
+      6
+    ],
+    "relevance_score": 7,
+    "evidence_summary": "Conducted a baseline implementation assessment of event-based surveillance (EBS) modalities across 47 WHO African region member states prior to the COVID-19 pandemic.",
+    "public_links": [
+      "https://doi.org/10.3389/fpubh.2025.1697663",
+      "https://openalex.org/W7125204148",
+      "https://orcid.org/0000-0001-9374-8023",
+      "https://orcid.org/0000-0001-7764-0629"
+    ],
+    "custom_outreach_hook": "Your baseline assessment of health facility-based and community-based event-based surveillance across the WHO African region provides crucial operational insights for early-warning networks.",
+    "source": "openalex",
+    "outreach_message_draft": "Hi Opeayo, I came across your work on Your baseline assessment of health facility-based and community-based event-based surveillance across the WHO African region provides crucial operational insights for early-warning networks. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
+    "first_seen_utc": "2026-12-07T21:13:18Z",
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
+  },
+  {
     "candidate_name": "Raihana Jabbar",
     "affiliation": "Ministry of Public Health",
     "role_type": "Surveillance Lead",
@@ -837,18 +959,18 @@
       6
     ],
     "relevance_score": 7,
-    "evidence_summary": "Evaluated and operated the Epidemic Intelligence from Open Sources (EIOS) platform during the FIFA World Cup Qatar 2022, establishing triage criteria, scoring schemes, and multivariate risk predictors.",
+    "evidence_summary": "Operated and evaluated the Epidemic Intelligence from Open Sources (EIOS) platform during the FIFA World Cup Qatar 2022, performing signal triage and risk assessment.",
     "public_links": [
       "https://doi.org/10.1016/j.jiph.2024.102514",
       "https://openalex.org/W4401284342",
       "https://orcid.org/0009-0005-8837-8714"
     ],
-    "custom_outreach_hook": "We'd love to discuss how you tuned the EIOS keyword filtering and Excel-based triage scoring to achieve your reported signal relevance probability during mass gatherings.",
+    "custom_outreach_hook": "What specific keyword filters and triage scoring schemes did you implement within the EIOS dashboard during the mass gathering operations?",
     "source": "openalex",
-    "outreach_message_draft": "Hi Raihana, I came across your work on We'd love to discuss how you tuned the EIOS keyword filtering and Excel-based triage scoring to achieve your reported signal relevance probability during mass gatherings. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
+    "outreach_message_draft": "Hi Raihana, I came across your work on What specific keyword filters and triage scoring schemes did you implement within the EIOS dashboard during the mass gathering operations. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Sejong Lee",
@@ -858,7 +980,7 @@
       3
     ],
     "relevance_score": 7,
-    "evidence_summary": "Developed a zero-relationship encoding scheme to protect privacy-preserving record linkage (PPRL) systems against graph-based re-identification attacks.",
+    "evidence_summary": "Proposed a zero-relationship encoding scheme for privacy-preserving record linkage (PPRL) systems to protect against graph-based re-identification attacks, validated via simulations on voter and administrative datasets.",
     "public_links": [
       "https://doi.org/10.1371/journal.pone.0314486",
       "https://openalex.org/W4406230261",
@@ -866,12 +988,12 @@
       "https://orcid.org/0000-0003-0978-3657",
       "https://orcid.org/0000-0002-8202-2793"
     ],
-    "custom_outreach_hook": "Your zero-relationship encoding scheme offers a compelling architectural countermeasure against graph-based re-identification in distributed linkage.",
+    "custom_outreach_hook": "I saw your work developing the zero-relationship encoding scheme to defend privacy-preserving record linkage pipelines against graph-based re-identification attacks.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Sejong,\n\nI came across your recent work and was especially interested in this detail: Your zero-relationship encoding scheme offers a compelling architectural countermeasure against graph-based re-identification in distributed linkage.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Sejong,\n\nI came across your recent work and was especially interested in this detail: I saw your work developing the zero-relationship encoding scheme to defend privacy-preserving record linkage pipelines against graph-based re-identification attacks.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Sergi Aguiló-Castillo",
@@ -881,64 +1003,42 @@
       1
     ],
     "relevance_score": 7,
-    "evidence_summary": "Integrated GA4GH Beacon v2 protocols with the OMOP Common Data Model via Beacon4OMOP extensions to allow secure, ontology-driven distributed data discovery across institutional databases.",
+    "evidence_summary": "Integrated GA4GH Beacon v2 protocols with OMOP-CDM databases to enable API-level data discovery across federated biomedical networks.",
     "public_links": [
       "https://ceur-ws.org/Vol-4196/paper_64.pdf",
       "https://openalex.org/W7239506799",
       "https://orcid.org/0000-0003-0830-5733",
       "https://orcid.org/0000-0001-6781-893X"
     ],
-    "custom_outreach_hook": "How does the Beacon4OMOP extension map ontological queries dynamically to underlying OMOP relational tables without mutating the native database schema?",
+    "custom_outreach_hook": "We are very interested in how your Beacon4OMOP extension handles ontology-based query harmonization across decentralized nodes.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Sergi,\n\nI came across your recent work and was especially interested in this detail: How does the Beacon4OMOP extension map ontological queries dynamically to underlying OMOP relational tables without mutating the native database schema?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
+    "outreach_message_draft": "Hi Sergi,\n\nI came across your recent work and was especially interested in this detail: We are very interested in how your Beacon4OMOP extension handles ontology-based query harmonization across decentralized nodes.\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Sovereign/Federated Health Data Architectures. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Sergio Consoli",
     "affiliation": "Independent / Unknown",
     "role_type": "Surveillance Lead",
     "matched_pillars": [
+      4,
       6
     ],
     "relevance_score": 7,
-    "evidence_summary": "Evaluated the operational application of generative AI and Large Language Models for extracting unstructured epidemic intelligence data from EIOS platforms (such as ProMED and WHO DON) to enhance threat surveillance.",
+    "evidence_summary": "Led reporting on generative AI and large language models for extracting and structuring unstructured epidemiological information from the Epidemic Intelligence from Open Sources (EIOS) platform.",
     "public_links": [
       "https://doi.org/10.2760/6953152",
       "https://publications.jrc.ec.europa.eu/repository/handle/JRC142475",
       "https://openalex.org/W7213463037",
       "https://orcid.org/0000-0001-7357-5858"
     ],
-    "custom_outreach_hook": "How are you tackling the verification and confidence scoring when extracting structured epidemiological signals from unstructured EIOS and ProMED alert feeds using LLMs?",
+    "custom_outreach_hook": "Your work evaluating LLMs for unstructured EIOS data extraction provides a great operational lens on multi-source signal triage.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Sergio, I came across your work on How are you tackling the verification and confidence scoring when extracting structured epidemiological signals from unstructured EIOS and ProMED alert feeds using LLMs. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
+    "outreach_message_draft": "Hi Sergio, I came across your work on Your work evaluating LLMs for unstructured EIOS data extraction provides a great operational lens on multi-source signal triage. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
-  },
-  {
-    "candidate_name": "Shumin Han",
-    "affiliation": "Liaoning Shihua University",
-    "role_type": "Data Engineer",
-    "matched_pillars": [
-      3
-    ],
-    "relevance_score": 7,
-    "evidence_summary": "Proposed a privacy-preserving record linkage (PPRL) framework combining blockchain smart contracts, secret sharing, and Bloom filters uploaded to IPFS, demonstrating distributed computation and reduced communication overhead for record linkage.",
-    "public_links": [
-      "https://doi.org/10.3390/asi8040092",
-      "https://openalex.org/W4411960685",
-      "https://orcid.org/0000-0001-5602-9863",
-      "https://orcid.org/0000-0003-1406-1237",
-      "https://orcid.org/0000-0003-1261-3114"
-    ],
-    "custom_outreach_hook": "How do you handle local similarity calculations with Boolean and arithmetic secret sharing over IPFS when scaling to millions of health records?",
-    "source": "openalex",
-    "outreach_message_draft": "Hi Shumin,\n\nI came across your recent work and was especially interested in this detail: How do you handle local similarity calculations with Boolean and arithmetic secret sharing over IPFS when scaling to millions of health records?\n\nI'm currently collaborating with peers working on sovereign, multi-domain epidemic intelligence data harmonization—particularly around Probabilistic or Privacy-Preserving Record Linkage. Since hands-on implementation experience in this space is rare, I'd love to compare notes on architectural trade-offs and lessons learned if you're open to a brief 20-minute peer exchange.\n\nBest regards,",
-    "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Solene Rodde",
@@ -948,7 +1048,7 @@
       6
     ],
     "relevance_score": 7,
-    "evidence_summary": "Utilized Exponential Random Graph Models (ERGMs) to analyze online media communication drivers and bipartite networks of disease outbreak reporting for avian influenza and African swine fever via the PADI-web tool.",
+    "evidence_summary": "Built bipartite networks and fitted Exponential Random Graph Models (ERGMs) to analyze drivers of outbreak communication in online media news for PADI-web event-based surveillance.",
     "public_links": [
       "https://doi.org/10.1371/journal.pone.0327798",
       "https://openalex.org/W4412932898",
@@ -957,12 +1057,12 @@
       "https://orcid.org/0000-0002-7490-6257",
       "https://orcid.org/0009-0002-6293-7272"
     ],
-    "custom_outreach_hook": "Did your ERGM network analysis on PADI-web data reveal specific media source biases that could be dynamically filtered out in automated event-based surveillance feeds?",
+    "custom_outreach_hook": "Your work utilizing Exponential Random Graph Models on PADI-web data to study online media communication drivers offers a fascinating perspective on event-based surveillance biases.",
     "source": "openalex",
-    "outreach_message_draft": "Hi Solene, I came across your work on Did your ERGM network analysis on PADI-web data reveal specific media source biases that could be dynamically filtered out in automated event-based surveillance feeds. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
+    "outreach_message_draft": "Hi Solene, I came across your work on Your work utilizing Exponential Random Graph Models on PADI-web data to study online media communication drivers offers a fascinating perspective on event-based surveillance biases. I'm leading an initiative to build a sovereign-first epidemic intelligence platform that fuses clinical, lab, genomic, wastewater, and environmental signals. As someone who has worked on the operational surveillance side, would you be open to a 20-minute peer chat on what context or uncertainty indicators make multi-source early alerts actually trustworthy in practice?",
     "first_seen_utc": "2026-12-03T12:41:56Z",
-    "last_seen_utc": "2026-12-03T12:41:56Z",
-    "scouted_at": "2026-12-03T12:41:56Z"
+    "last_seen_utc": "2026-12-07T21:13:18Z",
+    "scouted_at": "2026-12-07T21:13:18Z"
   },
   {
     "candidate_name": "Wolfgang A. Rauch",
