@@ -174,6 +174,8 @@ CSV_FIELDNAMES = [
     "relevance_score",
     "evidence_summary",
     "public_links",
+    "artifact_title",
+    "artifact_url",
     "custom_outreach_hook",
     "outreach_message_draft",
     "source",
@@ -510,6 +512,13 @@ def normalize_llm_result(raw_result, artifact):
         llm_links = []
     public_links = dedupe_strings(llm_links + (artifact.get("public_links") or []))
 
+    artifact_title = str(
+        artifact.get("title") or artifact.get("full_name") or ""
+    ).strip()
+    artifact_url = str(
+        artifact.get("doi") or artifact.get("artifact_id") or (public_links[0] if public_links else "")
+    ).strip()
+
     return {
         "candidate_name": candidate_name,
         "affiliation": affiliation or "Independent / Unknown",
@@ -518,6 +527,8 @@ def normalize_llm_result(raw_result, artifact):
         "relevance_score": relevance_score,
         "evidence_summary": evidence_summary,
         "public_links": public_links,
+        "artifact_title": artifact_title,
+        "artifact_url": artifact_url,
         "custom_outreach_hook": custom_outreach_hook,
         "source": artifact.get("source") or "",
     }
@@ -1208,15 +1219,259 @@ def enrich_and_verify_emails(records):
     return records
 
 
+def _clean_title_text(raw_title):
+    """Strip HTML tags and normalize whitespace in publication/artifact titles."""
+    cleaned = re.sub(r"<[^>]+>", "", str(raw_title or ""))
+    cleaned = re.sub(r"\s+", " ", cleaned).strip().rstrip(".")
+    return cleaned
+
+
+def enrich_artifact_titles(records):
+    """Resolve exact paper, repository, or issue titles for records missing artifact_title."""
+    if not records:
+        return records
+
+    github_token = os.environ.get("GITHUB_TOKEN", "").strip()
+    openalex_api_key = os.environ.get("OPENALEX_API_KEY", "").strip()
+    openalex_mailto = os.environ.get("OPENALEX_MAILTO", "").strip()
+
+    missing_indices = [
+        idx for idx, rec in enumerate(records) if not str(rec.get("artifact_title") or "").strip()
+    ]
+    if not missing_indices:
+        return records
+
+    # 1. Resolve GitHub issues & repositories first
+    doi_to_indices = {}
+    openalex_to_indices = {}
+    for idx in missing_indices:
+        rec = records[idx]
+        links = rec.get("public_links") or []
+        if isinstance(links, str):
+            links = [part.strip() for part in links.split(" | ") if part.strip()]
+
+        gh_issue = next(
+            (l for l in links if re.match(r"^https?://github\.com/[^/]+/[^/]+/issues/\d+", l)),
+            "",
+        )
+        gh_repo = next(
+            (l for l in links if re.match(r"^https?://github\.com/[^/]+/[^/]+/?$", l)),
+            "",
+        )
+        if gh_issue:
+            match = re.match(r"^https?://github\.com/([^/]+/[^/]+)/issues/(\d+)", gh_issue)
+            if match:
+                headers = {
+                    "Accept": "application/vnd.github+json",
+                    "X-GitHub-Api-Version": "2022-11-28",
+                }
+                if github_token:
+                    headers["Authorization"] = f"Bearer {github_token}"
+                try:
+                    issue_data = http_json_request(
+                        f"https://api.github.com/repos/{match.group(1)}/issues/{match.group(2)}",
+                        headers=headers,
+                        timeout=8,
+                    )
+                    title = _clean_title_text(issue_data.get("title") or "")
+                    if title:
+                        rec["artifact_title"] = f"{match.group(1)}: {title}"
+                        rec["artifact_url"] = gh_issue
+                        continue
+                except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+                    pass
+        if gh_repo:
+            match = re.match(r"^https?://github\.com/([^/]+/[^/]+)/?$", gh_repo)
+            if match:
+                rec["artifact_title"] = match.group(1)
+                rec["artifact_url"] = gh_repo
+                continue
+
+        doi = next((l.split("doi.org/", 1)[-1].strip() for l in links if "doi.org/" in l), "")
+        if doi:
+            doi_to_indices.setdefault(doi.lower(), []).append((idx, doi))
+
+        oa_id = next(
+            (l.rstrip("/").split("/")[-1].strip() for l in links if "openalex.org/W" in l),
+            "",
+        )
+        if oa_id:
+            openalex_to_indices.setdefault(oa_id.upper(), []).append(idx)
+
+    # 2. Batched PubMed <ArticleTitle> lookup
+    if doi_to_indices:
+        dois = list(doi_to_indices.keys())
+        pmids = []
+        for i in range(0, len(dois), 20):
+            if i > 0:
+                time.sleep(0.45)
+            term = " OR ".join(f'"{d}"[DOI]' for d in dois[i : i + 20])
+            params = urllib.parse.urlencode(
+                {"db": "pubmed", "term": term, "retmode": "json", "retmax": 50}
+            )
+            url = f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?{params}"
+            try:
+                data = http_json_request(url, timeout=12)
+                pmids.extend((data.get("esearchresult") or {}).get("idlist") or [])
+            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+                pass
+
+        unique_pmids = list(dict.fromkeys(pmids))
+        for i in range(0, len(unique_pmids), 50):
+            time.sleep(0.45)
+            params = urllib.parse.urlencode(
+                {"db": "pubmed", "id": ",".join(unique_pmids[i : i + 50]), "retmode": "xml"}
+            )
+            url = f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?{params}"
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            try:
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    root = ET.fromstring(resp.read())
+            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ET.ParseError):
+                continue
+
+            for art in root.findall(".//PubmedArticle"):
+                doi_el = art.find('.//ArticleId[@IdType="doi"]')
+                title_el = art.find(".//ArticleTitle")
+                if doi_el is None or title_el is None:
+                    continue
+                doi_lower = (doi_el.text or "").strip().lower()
+                title = _clean_title_text("".join(title_el.itertext()))
+                if not title or doi_lower not in doi_to_indices:
+                    continue
+                for idx, orig_doi in doi_to_indices[doi_lower]:
+                    if not records[idx].get("artifact_title"):
+                        records[idx]["artifact_title"] = title
+                        records[idx]["artifact_url"] = f"https://doi.org/{orig_doi}"
+
+    # 3. Gentle Crossref + DataCite lookup for remaining DOIs
+    for doi_lower, entries in doi_to_indices.items():
+        pending = [(idx, orig_doi) for idx, orig_doi in entries if not records[idx].get("artifact_title")]
+        if not pending:
+            continue
+        orig_doi = pending[0][1]
+        time.sleep(0.15)
+        resolved_title = ""
+        for api_url, extractor in (
+            (
+                f"https://api.crossref.org/works/{urllib.parse.quote(orig_doi, safe='/')}",
+                lambda d: ((d.get("message") or {}).get("title") or [""])[0],
+            ),
+            (
+                f"https://api.datacite.org/dois/{urllib.parse.quote(orig_doi, safe='/')}",
+                lambda d: ((((d.get("data") or {}).get("attributes") or {}).get("titles") or [{}])[0].get("title") or ""),
+            ),
+        ):
+            try:
+                payload = http_json_request(api_url, timeout=8)
+                candidate_title = _clean_title_text(extractor(payload))
+                if candidate_title:
+                    resolved_title = candidate_title
+                    break
+            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+                continue
+        if resolved_title:
+            for idx, _ in pending:
+                records[idx]["artifact_title"] = resolved_title
+                records[idx]["artifact_url"] = f"https://doi.org/{orig_doi}"
+
+    # 4. Batched OpenAlex lookup for any remaining non-DOI works (e.g. HAL, CIRAD, CEUR-WS)
+    remaining_oa = [
+        oa_id
+        for oa_id, idx_list in openalex_to_indices.items()
+        if any(not records[i].get("artifact_title") for i in idx_list)
+    ]
+    if remaining_oa:
+        oa_headers = {}
+        if openalex_api_key:
+            oa_headers["Authorization"] = f"Bearer {openalex_api_key}"
+        for i in range(0, len(remaining_oa), 25):
+            chunk = remaining_oa[i : i + 25]
+            params = {
+                "filter": "openalex:" + "|".join(chunk),
+                "per_page": 25,
+                "select": "id,title,doi,primary_location",
+            }
+            if openalex_mailto:
+                params["mailto"] = openalex_mailto
+            url = f"{OPENALEX_WORKS_URL}?{urllib.parse.urlencode(params)}"
+            try:
+                data = http_json_request(url, headers=oa_headers, timeout=12)
+                for work in data.get("results") or []:
+                    wid = (work.get("id") or "").rstrip("/").split("/")[-1].upper()
+                    title = _clean_title_text(work.get("title") or "")
+                    if not title or wid not in openalex_to_indices:
+                        continue
+                    primary_url = (
+                        work.get("doi")
+                        or ((work.get("primary_location") or {}).get("landing_page_url"))
+                        or work.get("id")
+                        or ""
+                    )
+                    for idx in openalex_to_indices[wid]:
+                        if not records[idx].get("artifact_title"):
+                            records[idx]["artifact_title"] = title
+                            records[idx]["artifact_url"] = primary_url
+            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+                break
+
+    # Ensure artifact_title and artifact_url keys exist on every record
+    resolved_total = 0
+    for rec in records:
+        rec["artifact_title"] = str(rec.get("artifact_title") or "").strip()
+        if not rec.get("artifact_url"):
+            links = rec.get("public_links") or []
+            if isinstance(links, str):
+                links = [part.strip() for part in links.split(" | ") if part.strip()]
+            rec["artifact_url"] = links[0] if links else ""
+        if rec["artifact_title"]:
+            resolved_total += 1
+
+    print(
+        f"[INFO] Resolved exact artifact titles: {resolved_total}/{len(records)} candidates",
+        flush=True,
+    )
+    return records
+
+
 # ---------------------------------------------------------------------------
 # Cordial Outreach Message Drafting
 # ---------------------------------------------------------------------------
 
 
-def _format_cordial_hook_sentence(raw_hook, fallback_topic):
-    """Weave custom_outreach_hook smoothly into a cordial opening sentence."""
+def _build_work_reference(record):
+    """Build a natural reference to the expert's exact paper, repository, or issue."""
+    title = str(record.get("artifact_title") or "").strip()
+    url = str(record.get("artifact_url") or "").strip()
+    source = str(record.get("source") or "").strip()
+
+    if not title:
+        return ""
+
+    url_part = f" ({url})" if url and url.startswith(("http://", "https://")) else ""
+    if source == "github_repository":
+        return f'your repository "{title}"{url_part}'
+    if source == "github_issue":
+        return f'your GitHub contribution "{title}"{url_part}'
+    return f'your paper, "{title}"{url_part}'
+
+
+def _format_cordial_hook_sentence(raw_hook, fallback_topic, work_ref="", evidence_summary=""):
+    """Weave the expert's exact work and custom_outreach_hook into a cordial opening."""
     hook = (raw_hook or "").strip().strip('"').strip("'")
+    summary = (evidence_summary or "").strip()
+
+    if work_ref:
+        intro_read = f"I recently had the pleasure of reading {work_ref}"
+    else:
+        intro_read = "I recently had the pleasure of reading your work"
+
     if not hook:
+        if work_ref and summary:
+            summary_clean = summary if summary.endswith((".", "!")) else summary + "."
+            return f"{intro_read}, and was genuinely impressed. {summary_clean}"
+        if work_ref:
+            return f"{intro_read}, and found your practical approach deeply impressive."
         return (
             f"I recently had the pleasure of reviewing your work on {fallback_topic} "
             f"and found your practical approach deeply impressive."
@@ -1224,16 +1479,21 @@ def _format_cordial_hook_sentence(raw_hook, fallback_topic):
 
     lower = hook.lower()
     question_starts = ("what ", "how ", "why ", "could ", "would ", "did ", "do ", "does ", "have ", "has ", "is ", "are ")
-    if hook.endswith("?") or lower.startswith(question_starts):
+    if lower.startswith(question_starts):
         question = hook if hook.endswith("?") else hook.rstrip(".!") + "?"
         return (
-            f"I recently had the pleasure of reading your work and found your approach genuinely "
-            f"insightful. One question that came to mind while reviewing it was: {question}"
+            f"{intro_read} and found your approach genuinely insightful. "
+            f"One question that came to mind while reviewing it was: {question}"
         )
+    if hook.endswith("?"):
+        sentence = hook[0].upper() + hook[1:]
+        return f"{intro_read} and found your approach genuinely insightful. {sentence}"
 
     sentence_starts = (
         "your ",
         "you ",
+        "we ",
+        "we'",
         "this ",
         "the ",
         "transforming ",
@@ -1266,17 +1526,20 @@ def _format_cordial_hook_sentence(raw_hook, fallback_topic):
             " represents ",
             " tackles ",
             " solves ",
+            " scale ",
+            " scales ",
         )
     )
     if lower.startswith(sentence_starts) or has_clause_verb:
         sentence = hook if hook.endswith((".", "!")) else hook + "."
         sentence = sentence[0].upper() + sentence[1:]
-        return (
-            f"I recently had the pleasure of reading your work and was genuinely impressed. "
-            f"{sentence}"
-        )
+        return f"{intro_read} and was genuinely impressed. {sentence}"
 
     phrase = hook.rstrip(".!?")
+    if work_ref:
+        return (
+            f"{intro_read}, and was genuinely impressed by your practical work on {phrase}."
+        )
     return (
         f"I recently had the pleasure of reading your work on {phrase}, "
         f"and found your practical approach genuinely impressive."
@@ -1284,7 +1547,7 @@ def _format_cordial_hook_sentence(raw_hook, fallback_topic):
 
 
 def build_outreach_message_draft(record):
-    """Generate a cordial, peer-to-peer outreach draft referencing custom_outreach_hook."""
+    """Generate a cordial, peer-to-peer outreach draft citing the expert's exact work."""
     full_name = record.get("candidate_name", "").strip()
     name_parts = [p for p in full_name.split() if p]
     if len(name_parts) > 1 and name_parts[0].rstrip(".").lower() in {"dr", "prof", "mr", "ms", "mrs"}:
@@ -1295,12 +1558,16 @@ def build_outreach_message_draft(record):
         first_name = "Colleague"
 
     raw_hook = record.get("custom_outreach_hook", "").strip()
+    evidence_summary = record.get("evidence_summary", "").strip()
+    work_ref = _build_work_reference(record)
     matched_pillars = [int(p) for p in (record.get("matched_pillars") or []) if str(p).isdigit()]
 
     if 6 in matched_pillars:
         hook_sentence = _format_cordial_hook_sentence(
             raw_hook,
             "operational epidemic intelligence and multi-source early warning",
+            work_ref=work_ref,
+            evidence_summary=evidence_summary,
         )
         lines = [
             f"Dear {first_name},",
@@ -1337,7 +1604,12 @@ def build_outreach_message_draft(record):
         if pillar_labels
         else "multi-domain epidemic intelligence data harmonization"
     )
-    hook_sentence = _format_cordial_hook_sentence(raw_hook, focus_phrase)
+    hook_sentence = _format_cordial_hook_sentence(
+        raw_hook,
+        focus_phrase,
+        work_ref=work_ref,
+        evidence_summary=evidence_summary,
+    )
 
     lines = [
         f"Dear {first_name},",
@@ -1442,7 +1714,10 @@ def merge_and_deduplicate(existing_records, new_records, run_timestamp):
                 updated = dict(rec)
                 updated["matched_pillars"] = combined_pillars
                 updated["public_links"] = combined_links
-                updated["outreach_message_draft"] = outreach_draft
+                if not updated.get("artifact_title") and prev.get("artifact_title"):
+                    updated["artifact_title"] = prev.get("artifact_title", "")
+                    updated["artifact_url"] = prev.get("artifact_url", "")
+                updated["outreach_message_draft"] = build_outreach_message_draft(updated)
                 if not updated.get("email") and prev.get("email"):
                     updated["email"] = prev.get("email", "")
                     updated["email_status"] = prev.get("email_status", "")
@@ -1454,6 +1729,9 @@ def merge_and_deduplicate(existing_records, new_records, run_timestamp):
             else:
                 prev["matched_pillars"] = combined_pillars
                 prev["public_links"] = combined_links
+                if not prev.get("artifact_title") and rec.get("artifact_title"):
+                    prev["artifact_title"] = rec.get("artifact_title", "")
+                    prev["artifact_url"] = rec.get("artifact_url", "")
                 prev["last_seen_utc"] = run_timestamp
                 prev["scouted_at"] = run_timestamp
         else:
@@ -1556,6 +1834,8 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
                 "email": email_addr,
                 "email_status": email_status if email_addr else "not_found",
                 "email_source": email_source,
+                "artifact_title": str(rec.get("artifact_title") or "").strip(),
+                "artifact_url": str(rec.get("artifact_url") or "").strip(),
                 "matched_pillars": pillars,
                 "relevance_score": score,
                 "evidence_summary": str(rec.get("evidence_summary") or "").strip(),
@@ -2898,9 +3178,10 @@ def main():
 
     if refresh_outputs:
         existing = load_existing_practitioners(OUTPUT_JSON_PATH)
-        for rec in existing:
-            rec["outreach_message_draft"] = build_outreach_message_draft(rec)
         final_records = merge_and_deduplicate(existing, [], run_timestamp=run_timestamp)
+        enrich_artifact_titles(final_records)
+        for rec in final_records:
+            rec["outreach_message_draft"] = build_outreach_message_draft(rec)
         enrich_and_verify_emails(final_records)
         save_outputs(
             final_records,
@@ -2910,7 +3191,7 @@ def main():
             updated_at_utc=run_timestamp,
         )
         print(
-            f"[INFO] Refreshed {len(final_records)} practitioners (verified emails + cordial drafts) "
+            f"[INFO] Refreshed {len(final_records)} practitioners (exact work titles + verified emails + cordial drafts) "
             f"to {OUTPUT_JSON_PATH}, {OUTPUT_CSV_PATH}, and {OUTPUT_HTML_PATH}",
             flush=True,
         )
@@ -3002,6 +3283,9 @@ def main():
 
     existing = load_existing_practitioners(OUTPUT_JSON_PATH)
     final_records = merge_and_deduplicate(existing, scored, run_timestamp=run_timestamp)
+    enrich_artifact_titles(final_records)
+    for rec in final_records:
+        rec["outreach_message_draft"] = build_outreach_message_draft(rec)
     enrich_and_verify_emails(final_records)
     save_outputs(
         final_records,
