@@ -10,16 +10,22 @@ results to output/scouted_practitioners.json and output/scouted_practitioners.cs
 Uses only the Python 3 standard library (zero external pip dependencies).
 """
 
+import concurrent.futures
 import csv
 from datetime import datetime, timezone
 import html
 import json
 import os
+import re
+import socket
+import struct
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 
 
 # ---------------------------------------------------------------------------
@@ -154,13 +160,16 @@ Return ONLY a valid JSON object with the exact following keys:
 - "relevance_score": integer from 1 to 10 (7+ only for strong, concrete, hands-on practitioners matching at least one pillar)
 - "evidence_summary": string (2-3 concise sentences describing what they actually built or operated)
 - "public_links": list of strings (relevant URLs from the artifact: DOI, OpenAlex, ORCID, GitHub issue/repo/profile)
-- "custom_outreach_hook": string (1 specific technical or operational detail from their work to reference in a peer-to-peer outreach message)
+- "custom_outreach_hook": string (1 concise, concrete topic phrase describing their technical or operational contribution—not a question—e.g. "translating Splink into DuckDB-backed R pipelines" or "operating delay-adjusted wastewater early-warning triage")
 """
 
 CSV_FIELDNAMES = [
     "candidate_name",
     "affiliation",
     "role_type",
+    "email",
+    "email_status",
+    "email_source",
     "matched_pillars",
     "relevance_score",
     "evidence_summary",
@@ -719,8 +728,563 @@ def score_artifact_batch(artifacts, api_key, llm_url, llm_model, batch_label="ba
     return scored_results
 
 
+# ---------------------------------------------------------------------------
+# Public Email Discovery & DNS MX Verification
+# ---------------------------------------------------------------------------
+
+EMAIL_STRICT_RE = re.compile(
+    r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@"
+    r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+    r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$"
+)
+EMAIL_EXTRACT_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+BLOCKED_EMAIL_DOMAINS = {
+    "example.com",
+    "example.org",
+    "example.net",
+    "localhost",
+    "invalid",
+    "test.com",
+    "users.noreply.github.com",
+    "noreply.github.com",
+}
+BLOCKED_LOCAL_SUBSTRINGS = ("noreply", "no-reply", "donotreply", "do-not-reply", "mailer-daemon")
+
+_DNS_MX_CACHE = {}
+
+
+def _strip_accents(text):
+    """Fold Unicode accents to ASCII for reliable author name comparison."""
+    normalized = unicodedata.normalize("NFKD", text or "")
+    return "".join(ch for ch in normalized if not unicodedata.combining(ch))
+
+
+def _author_name_matches(candidate_name, other_name):
+    """Return True if two author names plausibly refer to the same person."""
+    titles = {"dr", "prof", "mr", "ms", "mrs"}
+    c_tokens = [
+        t
+        for t in re.split(r"[\s\-.,]+", _strip_accents(candidate_name).lower())
+        if t and t not in titles
+    ]
+    o_tokens = [
+        t
+        for t in re.split(r"[\s\-.,]+", _strip_accents(other_name).lower())
+        if t and t not in titles
+    ]
+    if len(c_tokens) < 2 or len(o_tokens) < 2:
+        return False
+    if c_tokens[-1] != o_tokens[-1]:
+        return False
+    c_given = c_tokens[:-1]
+    o_given = o_tokens[:-1]
+    if c_given[0][0] == o_given[0][0]:
+        return True
+    # Handle middle-name-first variants (e.g. "C. Jason McKnight" vs "Jason McKnight")
+    return any(g1[0] == g2[0] for g1 in c_given for g2 in o_given)
+
+
+def _get_dns_nameservers():
+    """Collect IPv4 DNS resolver addresses from /etc/resolv.conf with public fallbacks."""
+    servers = []
+    try:
+        with open("/etc/resolv.conf", "r", encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if line.startswith("nameserver "):
+                    ip = line.split()[1].strip()
+                    if re.match(r"^\d+\.\d+\.\d+\.\d+$", ip) and ip not in servers:
+                        servers.append(ip)
+    except OSError:
+        pass
+    for fallback in ("1.1.1.1", "8.8.8.8"):
+        if fallback not in servers:
+            servers.append(fallback)
+    return servers
+
+
+def _decode_dns_name(data, offset, depth=0):
+    """Decode an RFC 1035 domain name (supporting compression pointers) from a DNS packet."""
+    if depth > 10:
+        return "", offset
+    labels = []
+    jumped = False
+    original_offset = offset
+    length = len(data)
+    while offset < length:
+        byte = data[offset]
+        if byte == 0:
+            offset += 1
+            break
+        if (byte & 0xC0) == 0xC0:
+            if offset + 1 >= length:
+                break
+            pointer = ((byte & 0x3F) << 8) | data[offset + 1]
+            if not jumped:
+                original_offset = offset + 2
+                jumped = True
+            sub_name, _ = _decode_dns_name(data, pointer, depth + 1)
+            if sub_name:
+                labels.append(sub_name)
+            break
+        offset += 1
+        end = offset + byte
+        if end > length:
+            break
+        labels.append(data[offset:end].decode("ascii", errors="ignore"))
+        offset = end
+    return ".".join(lbl for lbl in labels if lbl), (original_offset if jumped else offset)
+
+
+def _query_dns_mx(domain, timeout=4.0):
+    """Query DNS MX records via pure-Python stdlib UDP socket.
+
+    Returns:
+      - list[str]: non-empty list of MX hostnames when valid MX records exist
+      - []: when no MX records exist (caller may check RFC 5321 A/AAAA fallback)
+      - None: when the domain explicitly advertises RFC 7505 Null MX (0 .) or NXDOMAIN
+    """
+    try:
+        labels = [part.encode("idna") for part in domain.strip(".").split(".") if part]
+    except UnicodeError:
+        return None
+    if not labels:
+        return None
+
+    txid = os.getpid() & 0xFFFF
+    header = struct.pack("!HHHHHH", txid, 0x0100, 1, 0, 0, 0)
+    qname = b"".join(bytes([len(lbl)]) + lbl for lbl in labels) + b"\x00"
+    packet = header + qname + struct.pack("!HH", 15, 1)  # QTYPE=MX (15), QCLASS=IN (1)
+
+    for nameserver in _get_dns_nameservers():
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.settimeout(timeout)
+        try:
+            sock.sendto(packet, (nameserver, 53))
+            data, _ = sock.recvfrom(4096)
+        except OSError:
+            continue
+        finally:
+            sock.close()
+
+        if len(data) < 12:
+            continue
+        _, flags, qdcount, ancount, _, _ = struct.unpack("!HHHHHH", data[:12])
+        rcode = flags & 0x000F
+        if rcode == 3:  # NXDOMAIN
+            return None
+        if rcode != 0:
+            continue
+
+        offset = 12
+        for _ in range(qdcount):
+            _, offset = _decode_dns_name(data, offset)
+            offset += 4  # QTYPE + QCLASS
+
+        mx_hosts = []
+        null_mx = False
+        for _ in range(ancount):
+            if offset >= len(data):
+                break
+            _, offset = _decode_dns_name(data, offset)
+            if offset + 10 > len(data):
+                break
+            rtype, _, _, rdlength = struct.unpack("!HHIH", data[offset : offset + 10])
+            offset += 10
+            rdata_end = offset + rdlength
+            if rtype == 15 and rdlength >= 3 and rdata_end <= len(data):
+                exchange, _ = _decode_dns_name(data, offset + 2)
+                exchange = exchange.strip(".").lower()
+                if not exchange:
+                    null_mx = True
+                else:
+                    mx_hosts.append(exchange)
+            offset = rdata_end
+
+        if mx_hosts:
+            return mx_hosts
+        if null_mx:
+            return None
+        return []
+    return []
+
+
+def _check_domain_mail_capability(domain):
+    """Verify domain can receive email via DNS MX (with RFC 5321 A/AAAA fallback)."""
+    domain = domain.lower().strip(".")
+    if domain in _DNS_MX_CACHE:
+        return _DNS_MX_CACHE[domain]
+
+    mx_hosts = _query_dns_mx(domain)
+    if mx_hosts is None:
+        _DNS_MX_CACHE[domain] = "invalid_dns"
+        return "invalid_dns"
+
+    if mx_hosts:
+        for host in mx_hosts:
+            try:
+                if socket.getaddrinfo(host, None):
+                    _DNS_MX_CACHE[domain] = "verified_mx"
+                    return "verified_mx"
+            except OSError:
+                continue
+        _DNS_MX_CACHE[domain] = "invalid_mx"
+        return "invalid_mx"
+
+    # RFC 5321 section 5.1 implicit MX fallback: domain A/AAAA record
+    try:
+        if socket.getaddrinfo(domain, None):
+            _DNS_MX_CACHE[domain] = "verified_dns"
+            return "verified_dns"
+    except OSError:
+        pass
+
+    _DNS_MX_CACHE[domain] = "invalid_dns"
+    return "invalid_dns"
+
+
+def validate_email_address(raw_email):
+    """Validate syntax, hygiene, and live DNS MX reachability before sharing an email.
+
+    Returns (cleaned_email, status) where status starts with "verified_" only if valid.
+    """
+    if not isinstance(raw_email, str):
+        return "", "invalid_syntax"
+
+    cleaned = raw_email.strip().strip("<>()[]\"',;:.").lower()
+    if not cleaned or len(cleaned) > 254 or ".." in cleaned:
+        return "", "invalid_syntax"
+    if not EMAIL_STRICT_RE.match(cleaned):
+        return "", "invalid_syntax"
+
+    local_part, domain = cleaned.rsplit("@", 1)
+    if local_part.startswith(".") or local_part.endswith("."):
+        return "", "invalid_syntax"
+    if any(bad in local_part for bad in BLOCKED_LOCAL_SUBSTRINGS):
+        return "", "blocked_noreply"
+    if domain in BLOCKED_EMAIL_DOMAINS or domain.endswith(".invalid") or domain.endswith(".local"):
+        return "", "blocked_domain"
+    tld = domain.rsplit(".", 1)[-1]
+    if len(tld) < 2 or not tld.isalpha():
+        return "", "invalid_tld"
+
+    dns_status = _check_domain_mail_capability(domain)
+    if dns_status.startswith("verified_"):
+        return cleaned, dns_status
+    return "", dns_status
+
+
+def _lookup_pubmed_emails(records):
+    """Batch-query PubMed E-utilities for DOIs and extract name-matched author emails."""
+    doi_to_indices = {}
+    for idx, rec in enumerate(records):
+        if rec.get("email"):
+            continue
+        links = rec.get("public_links") or []
+        if isinstance(links, str):
+            links = [part.strip() for part in links.split(" | ") if part.strip()]
+        for link in links:
+            if "doi.org/" in link:
+                doi = link.split("doi.org/", 1)[-1].strip().lower()
+                if doi:
+                    doi_to_indices.setdefault(doi, []).append(idx)
+
+    if not doi_to_indices:
+        return {}
+
+    dois = list(doi_to_indices.keys())
+    pmids = []
+    for i in range(0, len(dois), 20):
+        if i > 0:
+            time.sleep(0.45)
+        term = " OR ".join(f'"{d}"[DOI]' for d in dois[i : i + 20])
+        params = urllib.parse.urlencode(
+            {"db": "pubmed", "term": term, "retmode": "json", "retmax": 50}
+        )
+        url = f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?{params}"
+        try:
+            data = http_json_request(url, timeout=12)
+            pmids.extend((data.get("esearchresult") or {}).get("idlist") or [])
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            print(f"[WARN] PubMed esearch error: {exc}", file=sys.stderr, flush=True)
+
+    if not pmids:
+        return {}
+
+    found = {}
+    unique_pmids = list(dict.fromkeys(pmids))
+    for i in range(0, len(unique_pmids), 50):
+        time.sleep(0.45)
+        params = urllib.parse.urlencode(
+            {"db": "pubmed", "id": ",".join(unique_pmids[i : i + 50]), "retmode": "xml"}
+        )
+        url = f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?{params}"
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                root = ET.fromstring(resp.read())
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ET.ParseError) as exc:
+            print(f"[WARN] PubMed efetch error: {exc}", file=sys.stderr, flush=True)
+            continue
+
+        for art in root.findall(".//PubmedArticle"):
+            doi_el = art.find('.//ArticleId[@IdType="doi"]')
+            doi = (doi_el.text or "").strip().lower() if doi_el is not None else ""
+            cand_indices = doi_to_indices.get(doi) or []
+            if not cand_indices:
+                continue
+            for au in art.findall(".//Author"):
+                full_name = (
+                    f"{(au.findtext('ForeName') or '').strip()} "
+                    f"{(au.findtext('LastName') or '').strip()}"
+                ).strip()
+                aff_emails = []
+                for aff in au.findall(".//Affiliation"):
+                    aff_emails.extend(EMAIL_EXTRACT_RE.findall(aff.text or ""))
+                if not aff_emails:
+                    continue
+                for idx in cand_indices:
+                    if idx in found:
+                        continue
+                    cand_name = records[idx].get("candidate_name") or ""
+                    if _author_name_matches(cand_name, full_name):
+                        found[idx] = (aff_emails[0], "pubmed")
+    return found
+
+
+def _lookup_github_profile_email(record, github_token):
+    """Fetch opt-in public email from a candidate's GitHub user profile if present."""
+    links = record.get("public_links") or []
+    if isinstance(links, str):
+        links = [part.strip() for part in links.split(" | ") if part.strip()]
+
+    login = ""
+    for link in links:
+        match = re.match(r"^https?://github\.com/([A-Za-z0-9-]+)/?$", link.strip())
+        if match:
+            login = match.group(1)
+            break
+    if not login:
+        return None
+
+    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if github_token:
+        headers["Authorization"] = f"Bearer {github_token}"
+    try:
+        user = http_json_request(f"https://api.github.com/users/{login}", headers=headers, timeout=8)
+    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return None
+
+    if user.get("type") == "Organization":
+        return None
+    public_email = (user.get("email") or "").strip()
+    if public_email:
+        return (public_email, "github_profile")
+    return None
+
+
+def _fetch_orcid_person_email(orcid_id):
+    """Fetch public name and email list from ORCID public API."""
+    url = f"https://pub.orcid.org/v3.0/{orcid_id}/person"
+    try:
+        person = http_json_request(url, headers={"Accept": "application/json"}, timeout=5)
+    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return (orcid_id, "", [])
+    emails = [
+        e.get("email").strip()
+        for e in ((person.get("emails") or {}).get("email") or [])
+        if isinstance(e, dict) and e.get("email")
+    ]
+    if not emails:
+        return (orcid_id, "", [])
+    name_obj = person.get("name") or {}
+    given = ((name_obj.get("given-names") or {}).get("value") or "").strip()
+    family = ((name_obj.get("family-name") or {}).get("value") or "").strip()
+    return (orcid_id, f"{given} {family}".strip(), emails)
+
+
+def _lookup_orcid_emails(records, already_found_indices):
+    """Query ORCID public profiles in parallel for candidates still missing a verified email."""
+    orcid_to_indices = {}
+    for idx, rec in enumerate(records):
+        if rec.get("email") or idx in already_found_indices:
+            continue
+        links = rec.get("public_links") or []
+        if isinstance(links, str):
+            links = [part.strip() for part in links.split(" | ") if part.strip()]
+        cand_orcids = []
+        for link in links:
+            if "orcid.org/" in link:
+                oid = link.rstrip("/").split("/")[-1].strip()
+                if re.match(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$", oid) and oid not in cand_orcids:
+                    cand_orcids.append(oid)
+        for oid in cand_orcids[:2]:
+            orcid_to_indices.setdefault(oid, []).append(idx)
+
+    if not orcid_to_indices:
+        return {}
+
+    found = {}
+    unique_orcids = list(orcid_to_indices.keys())
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
+        for oid, full_name, emails in executor.map(_fetch_orcid_person_email, unique_orcids):
+            if not emails or not full_name:
+                continue
+            for idx in orcid_to_indices.get(oid, []):
+                if idx in found:
+                    continue
+                cand_name = records[idx].get("candidate_name") or ""
+                if _author_name_matches(cand_name, full_name):
+                    found[idx] = (emails[0], "orcid")
+    return found
+
+
+def enrich_and_verify_emails(records):
+    """Discover public contact emails and verify syntax + live DNS MX before sharing."""
+    if not records:
+        return records
+
+    github_token = os.environ.get("GITHUB_TOKEN", "").strip()
+
+    # Re-validate any existing stored emails so invalid addresses are never shared.
+    for rec in records:
+        existing_email = (rec.get("email") or "").strip()
+        if existing_email:
+            valid_email, status = validate_email_address(existing_email)
+            if valid_email:
+                rec["email"] = valid_email
+                rec["email_status"] = status
+                rec.setdefault("email_source", "verified_existing")
+            else:
+                rec["email"] = ""
+                rec["email_status"] = "not_found"
+                rec["email_source"] = ""
+        else:
+            rec["email"] = ""
+            rec["email_status"] = "not_found"
+            rec["email_source"] = ""
+
+    # 1. Batched PubMed corresponding-author lookup
+    pubmed_hits = _lookup_pubmed_emails(records)
+
+    # 2. GitHub public profile lookup for GitHub candidates
+    github_hits = {}
+    for idx, rec in enumerate(records):
+        if rec.get("email") or idx in pubmed_hits:
+            continue
+        gh_hit = _lookup_github_profile_email(rec, github_token=github_token)
+        if gh_hit:
+            github_hits[idx] = gh_hit
+
+    # 3. ORCID public email lookup for remaining candidates
+    already = set(pubmed_hits.keys()) | set(github_hits.keys())
+    orcid_hits = _lookup_orcid_emails(records, already_found_indices=already)
+
+    verified_count = sum(1 for r in records if r.get("email"))
+    for idx, rec in enumerate(records):
+        if rec.get("email"):
+            continue
+        candidate_hit = pubmed_hits.get(idx) or github_hits.get(idx) or orcid_hits.get(idx)
+        if not candidate_hit:
+            continue
+        raw_email, source_name = candidate_hit
+        valid_email, status = validate_email_address(raw_email)
+        if valid_email:
+            rec["email"] = valid_email
+            rec["email_status"] = status
+            rec["email_source"] = source_name
+            verified_count += 1
+        else:
+            print(
+                f"[INFO] Discarded unverified email for {rec.get('candidate_name')} ({status})",
+                flush=True,
+            )
+
+    print(
+        f"[INFO] Verified public contact emails: {verified_count}/{len(records)} candidates",
+        flush=True,
+    )
+    return records
+
+
+# ---------------------------------------------------------------------------
+# Cordial Outreach Message Drafting
+# ---------------------------------------------------------------------------
+
+
+def _format_cordial_hook_sentence(raw_hook, fallback_topic):
+    """Weave custom_outreach_hook smoothly into a cordial opening sentence."""
+    hook = (raw_hook or "").strip().strip('"').strip("'")
+    if not hook:
+        return (
+            f"I recently had the pleasure of reviewing your work on {fallback_topic} "
+            f"and found your practical approach deeply impressive."
+        )
+
+    lower = hook.lower()
+    question_starts = ("what ", "how ", "why ", "could ", "would ", "did ", "do ", "does ", "have ", "has ", "is ", "are ")
+    if hook.endswith("?") or lower.startswith(question_starts):
+        question = hook if hook.endswith("?") else hook.rstrip(".!") + "?"
+        return (
+            f"I recently had the pleasure of reading your work and found your approach genuinely "
+            f"insightful. One question that came to mind while reviewing it was: {question}"
+        )
+
+    sentence_starts = (
+        "your ",
+        "you ",
+        "this ",
+        "the ",
+        "transforming ",
+        "building ",
+        "developing ",
+        "implementing ",
+        "designing ",
+        "creating ",
+        "linking ",
+        "integrating ",
+        "harmonizing ",
+        "combining ",
+        "addressing ",
+        "leveraging ",
+    )
+    has_clause_verb = any(
+        verb in f" {lower} "
+        for verb in (
+            " is ",
+            " are ",
+            " was ",
+            " were ",
+            " offers ",
+            " provides ",
+            " demonstrates ",
+            " shows ",
+            " enables ",
+            " bridges ",
+            " translates ",
+            " represents ",
+            " tackles ",
+            " solves ",
+        )
+    )
+    if lower.startswith(sentence_starts) or has_clause_verb:
+        sentence = hook if hook.endswith((".", "!")) else hook + "."
+        sentence = sentence[0].upper() + sentence[1:]
+        return (
+            f"I recently had the pleasure of reading your work and was genuinely impressed. "
+            f"{sentence}"
+        )
+
+    phrase = hook.rstrip(".!?")
+    return (
+        f"I recently had the pleasure of reading your work on {phrase}, "
+        f"and found your practical approach genuinely impressive."
+    )
+
+
 def build_outreach_message_draft(record):
-    """Generate a tailored peer-to-peer outreach draft referencing custom_outreach_hook."""
+    """Generate a cordial, peer-to-peer outreach draft referencing custom_outreach_hook."""
     full_name = record.get("candidate_name", "").strip()
     name_parts = [p for p in full_name.split() if p]
     if len(name_parts) > 1 and name_parts[0].rstrip(".").lower() in {"dr", "prof", "mr", "ms", "mrs"}:
@@ -728,25 +1292,40 @@ def build_outreach_message_draft(record):
     elif name_parts:
         first_name = name_parts[0]
     else:
-        first_name = "there"
+        first_name = "Colleague"
 
     raw_hook = record.get("custom_outreach_hook", "").strip()
     matched_pillars = [int(p) for p in (record.get("matched_pillars") or []) if str(p).isdigit()]
 
     if 6 in matched_pillars:
-        hook_phrase = raw_hook.rstrip(".!?") or "operational epidemic intelligence and multi-source early warning"
-        return (
-            f"Hi {first_name}, I came across your work on {hook_phrase}. "
-            f"I'm leading an initiative to build a sovereign-first epidemic intelligence platform "
-            f"that fuses clinical, lab, genomic, wastewater, and environmental signals. "
-            f"As someone who has worked on the operational surveillance side, would you be open "
-            f"to a 20-minute peer chat on what context or uncertainty indicators make multi-source "
-            f"early alerts actually trustworthy in practice?"
+        hook_sentence = _format_cordial_hook_sentence(
+            raw_hook,
+            "operational epidemic intelligence and multi-source early warning",
         )
-
-    hook = raw_hook
-    if hook and not hook.endswith((".", "!", "?")):
-        hook += "."
+        lines = [
+            f"Dear {first_name},",
+            "",
+            f"I hope this message finds you well. {hook_sentence}",
+            "",
+            (
+                "I am currently helping lead an initiative to build a sovereign-first epidemic "
+                "intelligence platform that brings together clinical, laboratory, genomic, "
+                "wastewater, and environmental signals. Given your hands-on perspective on the "
+                "operational surveillance side, I would greatly value your thoughts."
+            ),
+            "",
+            (
+                "If your schedule permits, would you be open to a brief 20-minute peer "
+                "conversation on what context or uncertainty indicators make multi-source "
+                "early-warning alerts genuinely trustworthy in practice? I would be very happy "
+                "to work around a time convenient for you."
+            ),
+            "",
+            "Thank you kindly for your time and for the important work you are doing.",
+            "",
+            "Warm regards,",
+        ]
+        return "\n".join(lines)
 
     pillar_labels = [
         PILLARS[p].split(" (")[0]
@@ -758,25 +1337,29 @@ def build_outreach_message_draft(record):
         if pillar_labels
         else "multi-domain epidemic intelligence data harmonization"
     )
+    hook_sentence = _format_cordial_hook_sentence(raw_hook, focus_phrase)
 
     lines = [
-        f"Hi {first_name},",
+        f"Dear {first_name},",
+        "",
+        f"I hope this message finds you well. {hook_sentence}",
         "",
         (
-            f"I came across your recent work and was especially interested in this detail: {hook}"
-            if hook
-            else f"I came across your recent engineering work on {focus_phrase} and wanted to connect."
+            f"I am currently collaborating with a group of peers building a sovereign, "
+            f"multi-domain epidemic intelligence data harmonization architecture—with particular "
+            f"focus on {focus_phrase}. Because hands-on implementation experience in this space "
+            f"is rare, I would greatly appreciate the opportunity to learn from your experience."
         ),
         "",
         (
-            f"I'm currently collaborating with peers working on sovereign, multi-domain epidemic "
-            f"intelligence data harmonization—particularly around {focus_phrase}. "
-            f"Since hands-on implementation experience in this space is rare, I'd love to compare "
-            f"notes on architectural trade-offs and lessons learned if you're open to a brief "
-            f"20-minute peer exchange."
+            "If your schedule allows, would you be open to a brief 20-minute peer exchange to "
+            "compare notes on architectural trade-offs and lessons learned? I would be glad to "
+            "work around your availability."
         ),
         "",
-        "Best regards,",
+        "Thank you very much for your time and consideration.",
+        "",
+        "Warm regards,",
     ]
     return "\n".join(lines)
 
@@ -860,6 +1443,10 @@ def merge_and_deduplicate(existing_records, new_records, run_timestamp):
                 updated["matched_pillars"] = combined_pillars
                 updated["public_links"] = combined_links
                 updated["outreach_message_draft"] = outreach_draft
+                if not updated.get("email") and prev.get("email"):
+                    updated["email"] = prev.get("email", "")
+                    updated["email_status"] = prev.get("email_status", "")
+                    updated["email_source"] = prev.get("email_source", "")
                 updated["first_seen_utc"] = prev.get("first_seen_utc", run_timestamp)
                 updated["last_seen_utc"] = run_timestamp
                 updated["scouted_at"] = run_timestamp
@@ -909,6 +1496,7 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
 
     normalized_records = []
     pillar_counts = {p: 0 for p in range(1, 7)}
+    verified_email_count = 0
 
     for rec in records or []:
         if not isinstance(rec, dict):
@@ -950,11 +1538,24 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
             or updated_at_utc
         ).strip()
 
+        email_status = str(rec.get("email_status") or "").strip()
+        email_addr = (
+            str(rec.get("email") or "").strip()
+            if email_status.startswith("verified_")
+            else ""
+        )
+        email_source = str(rec.get("email_source") or "").strip() if email_addr else ""
+        if email_addr:
+            verified_email_count += 1
+
         normalized_records.append(
             {
                 "candidate_name": str(rec.get("candidate_name") or "").strip(),
                 "affiliation": str(rec.get("affiliation") or "Independent / Unknown").strip(),
                 "role_type": str(rec.get("role_type") or "Practitioner").strip(),
+                "email": email_addr,
+                "email_status": email_status if email_addr else "not_found",
+                "email_source": email_source,
                 "matched_pillars": pillars,
                 "relevance_score": score,
                 "evidence_summary": str(rec.get("evidence_summary") or "").strip(),
@@ -1633,6 +2234,118 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
       border-top: 1px solid var(--surface-subtle);
     }}
 
+    /* Verified Email Bar */
+    .email-bar {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--emerald-border);
+      background: #ecfdf5;
+    }}
+
+    .email-bar-empty {{
+      border: 1px dashed var(--border-strong);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      padding: 7px 12px;
+    }}
+
+    .email-left {{
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }}
+
+    .verified-badge {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--emerald-text);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }}
+
+    .email-address {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }}
+
+    .email-actions {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }}
+
+    .compose-link {{
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 5px 9px;
+      border-radius: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }}
+
+    .compose-link:hover {{
+      border-color: var(--accent);
+      background: #f0fdfa;
+    }}
+
+    .results-actions {{
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }}
+
+    .email-filter-btn {{
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }}
+
+    .email-filter-btn:hover {{
+      border-color: #059669;
+      color: var(--text);
+    }}
+
+    .email-filter-btn.active {{
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }}
+
     .empty-state {{
       grid-column: 1 / -1;
       text-align: center;
@@ -1696,7 +2409,7 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
       <button type="button" class="kpi-card kpi-total active" data-pillar="all">
         <span class="kpi-label">Total Qualified</span>
         <span class="kpi-value">{total_candidates}</span>
-        <span class="kpi-sub">Score &ge; {MIN_RELEVANCE_SCORE} candidates</span>
+        <span class="kpi-sub">{verified_email_count} verified email{"s" if verified_email_count != 1 else ""}</span>
       </button>
 {kpi_pillar_cards}
     </section>
@@ -1709,7 +2422,7 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
             id="searchInput"
             class="search-input"
             type="search"
-            placeholder="Search by name, affiliation, role, or technical evidence..."
+            placeholder="Search by name, affiliation, role, email, or technical evidence..."
             aria-label="Search practitioners"
           />
         </div>
@@ -1726,12 +2439,19 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
           <span class="pill-count">{total_candidates}</span>
         </button>
 {filter_pills_html}
+        <button type="button" id="verifiedEmailToggle" class="email-filter-btn" title="Show only practitioners with DNS-verified public email addresses">
+          <span>&#10003; Verified Email Only</span>
+          <span class="pill-count">{verified_email_count}</span>
+        </button>
       </div>
     </section>
 
     <div class="results-bar">
       <span id="resultsCount">Showing {total_candidates} of {total_candidates} practitioners</span>
-      <button type="button" id="resetFiltersBtn" class="reset-btn">Reset filters</button>
+      <div class="results-actions">
+        <button type="button" id="copyAllEmailsBtn" class="copy-btn" data-original-label="Copy All Verified Emails">Copy All Verified Emails ({verified_email_count})</button>
+        <button type="button" id="resetFiltersBtn" class="reset-btn">Reset filters</button>
+      </div>
     </div>
 
     <main id="cardsGrid" class="cards-grid" aria-live="polite"></main>
@@ -1747,13 +2467,16 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
       const state = {{
         search: "",
         pillar: "all",
-        sort: "score"
+        sort: "score",
+        verifiedEmailOnly: false
       }};
 
       const searchInput = document.getElementById("searchInput");
       const cardsGrid = document.getElementById("cardsGrid");
       const resultsCount = document.getElementById("resultsCount");
       const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+      const verifiedEmailToggle = document.getElementById("verifiedEmailToggle");
+      const copyAllEmailsBtn = document.getElementById("copyAllEmailsBtn");
       const filterPills = Array.from(document.querySelectorAll(".filter-pill"));
       const kpiCards = Array.from(document.querySelectorAll(".kpi-card"));
       const sortButtons = Array.from(document.querySelectorAll(".sort-btn"));
@@ -1803,6 +2526,17 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
         return source || "Scouted";
       }}
 
+      function formatEmailMeta(status, source) {{
+        const method = status === "verified_mx" ? "DNS MX verified" : "DNS verified";
+        const srcMap = {{
+          pubmed: "PubMed correspondence",
+          orcid: "ORCID public profile",
+          github_profile: "GitHub public profile",
+          verified_existing: "Verified public record"
+        }};
+        return method + " • " + (srcMap[source] || "Public record");
+      }}
+
       function formatDate(isoStr) {{
         if (!isoStr) return "Unknown date";
         const parsed = Date.parse(isoStr);
@@ -1816,10 +2550,10 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
         return "score-slate";
       }}
 
-      function copyToClipboard(text, buttonEl) {{
+      function copyToClipboard(text, buttonEl, copiedText) {{
         const finish = () => {{
-          const original = buttonEl.getAttribute("data-original-label") || "Copy Outreach Draft";
-          buttonEl.textContent = "Copied!";
+          const original = buttonEl.getAttribute("data-original-label") || buttonEl.textContent;
+          buttonEl.textContent = copiedText || "Copied!";
           buttonEl.classList.add("copied");
           window.setTimeout(() => {{
             buttonEl.textContent = original;
@@ -1862,7 +2596,8 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
         sortButtons.forEach((btn) => {{
           btn.classList.toggle("active", btn.getAttribute("data-sort") === state.sort);
         }});
-        const isFiltered = state.search.trim().length > 0 || state.pillar !== "all";
+        verifiedEmailToggle.classList.toggle("active", state.verifiedEmailOnly);
+        const isFiltered = state.search.trim().length > 0 || state.pillar !== "all" || state.verifiedEmailOnly;
         resetFiltersBtn.style.display = isFiltered ? "inline-block" : "none";
       }}
 
@@ -1872,6 +2607,9 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
 
         const indexed = CANDIDATES.map((candidate, idx) => ({{ candidate, idx }}));
         const filtered = indexed.filter(({{ candidate }}) => {{
+          if (state.verifiedEmailOnly && !candidate.email) {{
+            return false;
+          }}
           if (pillarFilter !== null) {{
             const pillars = Array.isArray(candidate.matched_pillars) ? candidate.matched_pillars : [];
             if (!pillars.includes(pillarFilter)) return false;
@@ -1881,6 +2619,7 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
               candidate.candidate_name,
               candidate.affiliation,
               candidate.role_type,
+              candidate.email,
               candidate.evidence_summary
             ]
               .map((v) => String(v || "").toLowerCase())
@@ -1908,6 +2647,8 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
         const score = Number(candidate.relevance_score || 0);
         const pillars = Array.isArray(candidate.matched_pillars) ? candidate.matched_pillars : [];
         const links = parsePublicLinks(candidate.public_links);
+        const email = String(candidate.email || "").trim();
+        const draft = String(candidate.outreach_message_draft || "").trim();
 
         const pillarTagsHtml = pillars
           .map((p) => {{
@@ -1930,7 +2671,30 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
           }})
           .join("");
 
-        const draft = String(candidate.outreach_message_draft || "").trim();
+        let emailHtml = "";
+        if (email) {{
+          const metaTitle = formatEmailMeta(candidate.email_status, candidate.email_source);
+          const subject = encodeURIComponent("Peer exchange on epidemic intelligence & surveillance architecture");
+          const body = encodeURIComponent(draft);
+          const mailtoHref = "mailto:" + encodeURIComponent(email) + "?subject=" + subject + (draft ? "&body=" + body : "");
+          emailHtml =
+            '<div class="email-bar">' +
+              '<div class="email-left">' +
+                '<span class="verified-badge" title="' + escapeHtml(metaTitle) + '">&#10003; Verified</span>' +
+                '<span class="email-address">' + escapeHtml(email) + '</span>' +
+              '</div>' +
+              '<div class="email-actions">' +
+                '<button type="button" class="copy-btn" data-copy-email-idx="' + idx + '" data-original-label="Copy Email">Copy Email</button>' +
+                '<a class="compose-link" href="' + escapeHtml(mailtoHref) + '" title="Open in email client with cordial draft">Compose &#8599;</a>' +
+              '</div>' +
+            '</div>';
+        }} else {{
+          emailHtml =
+            '<div class="email-bar email-bar-empty">' +
+              '<span>No verified public email on file (only DNS-checked public emails are shared)</span>' +
+            '</div>';
+        }}
+
         const outreachHtml = draft
           ? '<details class="outreach-box">' +
               '<summary class="outreach-header outreach-summary">' +
@@ -1956,6 +2720,7 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
             (pillarTagsHtml ? '<div class="pillar-tags">' + pillarTagsHtml + '</div>' : "") +
             '<p class="evidence">' + escapeHtml(candidate.evidence_summary || "No evidence summary available.") + '</p>' +
             (linksHtml ? '<div class="links-row">' + linksHtml + '</div>' : "") +
+            emailHtml +
             outreachHtml +
             '<div class="card-footer">' +
               '<span>Source: ' + escapeHtml(formatSource(candidate.source)) + '</span>' +
@@ -1969,7 +2734,14 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
         syncActiveControls();
         const items = getFilteredCandidates();
         const total = CANDIDATES.length;
+        const visibleEmails = items.map(({{ candidate }}) => candidate.email).filter(Boolean);
         resultsCount.textContent = "Showing " + items.length + " of " + total + " practitioner" + (total === 1 ? "" : "s");
+
+        const bulkLabel = "Copy All Verified Emails (" + visibleEmails.length + ")";
+        copyAllEmailsBtn.textContent = bulkLabel;
+        copyAllEmailsBtn.setAttribute("data-original-label", bulkLabel);
+        copyAllEmailsBtn.disabled = visibleEmails.length === 0;
+        copyAllEmailsBtn.style.opacity = visibleEmails.length === 0 ? "0.5" : "1";
 
         if (total === 0) {{
           cardsGrid.innerHTML =
@@ -2017,14 +2789,40 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
         }});
       }});
 
+      verifiedEmailToggle.addEventListener("click", () => {{
+        state.verifiedEmailOnly = !state.verifiedEmailOnly;
+        render();
+      }});
+
+      copyAllEmailsBtn.addEventListener("click", () => {{
+        const items = getFilteredCandidates();
+        const emails = Array.from(new Set(items.map(({{ candidate }}) => candidate.email).filter(Boolean)));
+        if (emails.length > 0) {{
+          copyToClipboard(emails.join(", "), copyAllEmailsBtn, "Copied " + emails.length + " email" + (emails.length === 1 ? "" : "s") + "!");
+        }}
+      }});
+
       resetFiltersBtn.addEventListener("click", () => {{
         state.search = "";
         state.pillar = "all";
+        state.verifiedEmailOnly = false;
         searchInput.value = "";
         render();
       }});
 
       cardsGrid.addEventListener("click", (event) => {{
+        const copyEmailBtn = event.target.closest("[data-copy-email-idx]");
+        if (copyEmailBtn) {{
+          event.preventDefault();
+          event.stopPropagation();
+          const idx = Number(copyEmailBtn.getAttribute("data-copy-email-idx"));
+          const candidate = CANDIDATES[idx];
+          if (candidate && candidate.email) {{
+            copyToClipboard(candidate.email, copyEmailBtn, "Copied!");
+          }}
+          return;
+        }}
+
         const copyBtn = event.target.closest("[data-copy-idx]");
         if (!copyBtn) return;
         event.preventDefault();
@@ -2032,7 +2830,7 @@ def generate_html_dashboard(records, html_path=OUTPUT_HTML_PATH, updated_at_utc=
         const idx = Number(copyBtn.getAttribute("data-copy-idx"));
         const candidate = CANDIDATES[idx];
         if (candidate && candidate.outreach_message_draft) {{
-          copyToClipboard(candidate.outreach_message_draft, copyBtn);
+          copyToClipboard(candidate.outreach_message_draft, copyBtn, "Copied!");
         }}
       }});
 
@@ -2090,8 +2888,33 @@ def save_outputs(
 
 def main():
     dry_run = "--dry-run" in sys.argv[1:]
+    refresh_outputs = "--refresh-outputs" in sys.argv[1:]
     run_timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    print(f"[INFO] Starting Practitioner Scout run at {run_timestamp} (dry_run={dry_run})")
+    print(
+        f"[INFO] Starting Practitioner Scout run at {run_timestamp} "
+        f"(dry_run={dry_run}, refresh_outputs={refresh_outputs})",
+        flush=True,
+    )
+
+    if refresh_outputs:
+        existing = load_existing_practitioners(OUTPUT_JSON_PATH)
+        for rec in existing:
+            rec["outreach_message_draft"] = build_outreach_message_draft(rec)
+        final_records = merge_and_deduplicate(existing, [], run_timestamp=run_timestamp)
+        enrich_and_verify_emails(final_records)
+        save_outputs(
+            final_records,
+            json_path=OUTPUT_JSON_PATH,
+            csv_path=OUTPUT_CSV_PATH,
+            html_path=OUTPUT_HTML_PATH,
+            updated_at_utc=run_timestamp,
+        )
+        print(
+            f"[INFO] Refreshed {len(final_records)} practitioners (verified emails + cordial drafts) "
+            f"to {OUTPUT_JSON_PATH}, {OUTPUT_CSV_PATH}, and {OUTPUT_HTML_PATH}",
+            flush=True,
+        )
+        return 0
 
     openalex_artifacts = fetch_openalex_artifacts()
     github_artifacts = fetch_github_artifacts()
@@ -2099,7 +2922,8 @@ def main():
 
     print(
         f"[INFO] Total artifacts collected: {len(all_artifacts)} "
-        f"(OpenAlex={len(openalex_artifacts)}, GitHub={len(github_artifacts)})"
+        f"(OpenAlex={len(openalex_artifacts)}, GitHub={len(github_artifacts)})",
+        flush=True,
     )
 
     if dry_run:
@@ -2178,6 +3002,7 @@ def main():
 
     existing = load_existing_practitioners(OUTPUT_JSON_PATH)
     final_records = merge_and_deduplicate(existing, scored, run_timestamp=run_timestamp)
+    enrich_and_verify_emails(final_records)
     save_outputs(
         final_records,
         json_path=OUTPUT_JSON_PATH,

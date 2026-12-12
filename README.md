@@ -71,7 +71,7 @@ Thereafter, the workflow runs automatically every **Monday at 08:00 UTC** and co
 
 ## Viewing the Interactive Dashboard
 
-On every run, `practitioner_scout.py` generates a self-contained, single-file interactive dashboard at `output/index.html` featuring KPI summaries, real-time search, pillar filters, sort toggles, and one-click copyable outreach drafts.
+On every run, `practitioner_scout.py` generates a self-contained, single-file interactive dashboard at `output/index.html` featuring KPI summaries, real-time search, pillar filters, a **Verified Email Only** filter, sort toggles, one-click **Copy Email** / **Copy All Verified Emails** buttons (only displaying public emails that pass syntax and live DNS MX validation), **Compose** `mailto:` links, and cordial peer-to-peer outreach drafts.
 
 - **Via GitHub Pages (recommended):**
   1. Go to **Settings → Pages** in your repository.
@@ -91,6 +91,11 @@ No `pip install` or virtual environment is required—only Python 3.
 python3 practitioner_scout.py --dry-run
 ```
 
+### Refresh emails, cordial drafts, and dashboard from existing JSON (no LLM calls)
+```bash
+python3 practitioner_scout.py --refresh-outputs
+```
+
 ### Full local run
 ```bash
 export GEMINI_API_KEY="AIza..."
@@ -108,16 +113,19 @@ python3 practitioner_scout.py
 
 ## Output Schema
 
-Candidates scoring **`relevance_score >= 7`** are deduplicated case-insensitively by `candidate_name::affiliation`, sorted descending by `relevance_score`, and written to both `output/scouted_practitioners.json` and `output/scouted_practitioners.csv` with the following fields:
+Candidates scoring **`relevance_score >= 7`** are deduplicated case-insensitively by `candidate_name::affiliation`, sorted descending by `relevance_score`, enriched with DNS-verified public contact emails (from PubMed correspondence, GitHub public profiles, and ORCID public profiles), and written to `output/scouted_practitioners.json`, `output/scouted_practitioners.csv`, and `output/index.html` with the following fields:
 
 - `candidate_name`: Practitioner's name or GitHub handle
 - `affiliation`: Organization / institution (or `"Independent / Unknown"`)
 - `role_type`: Practitioner archetype (`Data Engineer`, `Bioinformatician`, `Health Architect`, `Applied Epidemiologist`, or `Surveillance Lead`)
+- `email`: Verified public contact email address (empty unless syntax + live DNS MX/A validation passes)
+- `email_status`: Validation status (`verified_mx`, `verified_dns`, or `not_found`)
+- `email_source`: Public source (`pubmed`, `github_profile`, `orcid`, or empty)
 - `matched_pillars`: List of matched pillar IDs (`1`–`6`)
 - `relevance_score`: Integer score (`7`–`10` in persisted output)
 - `evidence_summary`: Concise technical summary of hands-on work
 - `public_links`: Verified public URLs (DOI, OpenAlex, ORCID, GitHub repo/issue/profile)
-- `custom_outreach_hook`: Specific technical detail from their work
-- `outreach_message_draft`: Tailored peer-to-peer message referencing `custom_outreach_hook`
+- `custom_outreach_hook`: Specific technical or operational detail from their work
+- `outreach_message_draft`: Cordial peer-to-peer message referencing `custom_outreach_hook`
 - `source`: Origin (`openalex`, `github_issue`, or `github_repository`)
-- `first_seen_utc` / `last_seen_utc`: UTC ISO-8601 tracking timestamps
+- `scouted_at` / `first_seen_utc` / `last_seen_utc`: UTC ISO-8601 tracking timestamps
